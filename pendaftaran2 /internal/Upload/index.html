@@ -1,1 +1,642 @@
-kontol
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>Portal Transmisi LAKMUD IV</title>
+  
+  <!-- SEO & Theme -->
+  <meta name="theme-color" content="#ffffff" />
+  
+  <!-- Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <!-- Icons & Effects -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <style>
+    :root { --bg-body: #f4f4f5; --bg-surface: #ffffff; --text-primary: #09090b; --text-secondary: #71717a; --accent: #000000; --accent-hover: #27272a; --border: #e4e4e7; --success: #10b981; --danger: #ef4444; --ring: rgba(0, 0, 0, 0.08); --radius-lg: 24px; --radius-md: 16px; --radius-sm: 12px; --shadow-float: 0 20px 40px -15px rgba(0,0,0,0.05); --transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: var(--bg-body); color: var(--text-primary); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background-image: radial-gradient(circle at 50% 0%, #ffffff 0%, transparent 70%); }
+    .app-container { width: 100%; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg-surface); }
+    @media (min-width: 1024px) { body { padding: 40px 20px; } .app-container { flex-direction: row; max-width: 1100px; min-height: 650px; height: 70vh; border-radius: var(--radius-lg); box-shadow: var(--shadow-float); overflow: hidden; } .brand-panel { width: 45%; padding: 60px; display: flex !important; } .content-panel { width: 55%; border-radius: 0; } }
+    .brand-panel { background: var(--accent); color: white; display: none; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+    .brand-panel::before { content: ''; position: absolute; inset: 0; background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, transparent 100%); }
+    .brand-logo i { width: 40px; height: 40px; stroke-width: 1.5; }
+    .brand-text h1 { font-size: 2.5rem; font-weight: 700; letter-spacing: -1px; margin-bottom: 12px; line-height: 1.1; }
+    .brand-text p { color: #a1a1aa; font-size: 1rem; line-height: 1.6; }
+    .content-panel { flex: 1; padding: 32px 24px; overflow-y: auto; display: flex; flex-direction: column; }
+    @media (min-width: 1024px) { .content-panel { padding: 60px 48px; } }
+    .mobile-header { margin-bottom: 32px; }
+    @media (min-width: 1024px) { .mobile-header { display: none; } }
+    .mobile-header i { width: 32px; height: 32px; margin-bottom: 16px; color: var(--accent); }
+    .mobile-header h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.5px; }
+    .mobile-header p { color: var(--text-secondary); font-size: 0.9rem; margin-top: 8px; }
+    .section { display: none; opacity: 0; animation: fadeInUp 0.6s var(--transition) forwards; }
+    .section.active { display: block; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    .form-group { margin-bottom: 24px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 8px; color: var(--text-primary); }
+    .form-control { width: 100%; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem; transition: var(--transition); background: #fafafa; color: var(--text-primary); }
+    .form-control:focus { outline: none; border-color: var(--accent); background: white; box-shadow: 0 0 0 4px var(--ring); }
+    .btn { width: 100%; padding: 16px; border-radius: var(--radius-sm); border: none; font-size: 0.95rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: var(--transition); }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 10px 20px -10px rgba(0,0,0,0.3); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-primary); }
+    .btn-outline:hover { background: #f4f4f5; }
+    .account-card { display: flex; justify-content: space-between; align-items: center; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 12px; cursor: pointer; transition: var(--transition); background: white; }
+    .account-card:hover:not(.locked) { border-color: var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .account-card.locked { opacity: 0.5; cursor: not-allowed; background: #fafafa; }
+    .acc-info h4 { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+    .acc-info p { font-size: 0.8rem; color: var(--text-secondary); }
+    .upload-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 24px; }
+    @media (min-width: 768px) { .upload-grid { grid-template-columns: 1fr 1fr; } }
+    .file-box { position: relative; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 24px 16px; text-align: center; transition: var(--transition); background: #fafafa; overflow: hidden; }
+    .file-box:hover { border-color: var(--accent); background: white; }
+    .file-box.filled { border-color: var(--accent); background: #fafafa; }
+    .file-icon { margin-bottom: 12px; color: var(--text-secondary); transition: var(--transition); display: flex; justify-content: center; }
+    .file-icon svg { width: 28px; height: 28px; stroke-width: 1.5; }
+    .file-box.filled .file-icon { color: var(--accent); transform: scale(1.1); }
+    .file-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+    .file-name { font-size: 0.75rem; color: var(--text-secondary); display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 2; }
+    .overlay { position: fixed; inset: 0; background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 9999; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: var(--transition); }
+    .overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-content { text-align: center; transform: translateY(20px); transition: var(--transition); max-width: 320px; padding: 24px; }
+    .overlay.active .modal-content { transform: translateY(0); }
+    .spinner { width: 48px; height: 48px; margin: 0 auto 24px; border: 3px solid rgba(0,0,0,0.1); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .modal-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; color: var(--text-primary); }
+    .modal-desc { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
+    .result-icon { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; }
+    .icon-success { background: #ecfdf5; color: var(--success); }
+    .icon-error { background: #fef2f2; color: var(--danger); }
+
+    /* Tambahan styling untuk Step & Data KK */
+    .step-badge { display: inline-block; font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); background: #f4f4f5; padding: 6px 12px; border-radius: 999px; margin-bottom: 20px; }
+    .kk-fields-wrapper { border-top: 1px dashed var(--border); padding-top: 24px; margin-top: 8px; margin-bottom: 24px; animation: fadeInUp 0.4s var(--transition) forwards; }
+    .kk-fields-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; color: var(--text-primary); }
+    .kk-fields-sub { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5; }
+    .input-hint { font-size: 0.75rem; color: var(--text-secondary); margin-top: 6px; display: block; }
+    .input-hint.valid { color: var(--success); font-weight: 500; }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="brand-panel">
+      <div class="brand-logo"><i data-lucide="scan-line"></i></div>
+      <div class="brand-text">
+        <h1>Transmisi LAKMUD IV</h1>
+        <p>Sistem Deteksi & Transmisi Berkas Cerdas berstandar keamanan tinggi. Silakan otentikasi identitas Anda.</p>
+      </div>
+    </div>
+
+    <div class="content-panel" id="content-panel">
+      <div class="mobile-header">
+        <i data-lucide="scan-line"></i>
+        <h1>LAKMUD IV</h1>
+        <p>Sistem Transmisi Berkas Cerdas</p>
+      </div>
+
+      <!-- SECTION 1: AUTH -->
+      <section id="sec-auth" class="section active">
+        <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 24px;">Verifikasi Data</h2>
+        <form id="form-auth">
+          <div class="form-group">
+            <label>Nama Lengkap</label>
+            <input type="text" id="auth-nama" class="form-control" placeholder="Sesuai pendaftaran" required autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label>Asal Delegasi / Ranting</label>
+            <input type="text" id="auth-delegasi" class="form-control" placeholder="Contoh: PAC IPNU Dander" required autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label>Tanggal Lahir</label>
+            <input type="date" id="auth-tgl" class="form-control" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top: 32px;">
+            Sinkronisasi <i data-lucide="arrow-right" style="width: 18px;"></i>
+          </button>
+        </form>
+      </section>
+
+      <!-- SECTION 2: MULTIPLE -->
+      <section id="sec-multiple" class="section">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
+          <button type="button" onclick="location.reload()" style="background:none; border:none; cursor:pointer; color:var(--text-secondary);"><i data-lucide="arrow-left"></i></button>
+          <h2 style="font-size: 1.25rem; font-weight: 600;">Pilih Identitas</h2>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.5;">
+          Sistem mendeteksi kemiripan data. Pilih akun otentik Anda di bawah ini.
+        </p>
+        <div id="twins-container"></div>
+      </section>
+
+      <!-- SECTION 3: UPLOAD (2 TAHAP DALAM 1 FORM) -->
+      <section id="sec-upload" class="section">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+          <button type="button" id="btn-back-upload" onclick="handleBackUpload()" style="background:none; border:none; cursor:pointer; color:var(--text-secondary);"><i data-lucide="arrow-left"></i></button>
+          <div>
+            <h2 style="font-size: 1.25rem; font-weight: 600;" id="upload-step-title">Data &amp; Foto Identitas</h2>
+            <p style="font-size: 0.8rem; color: var(--text-secondary);" id="upload-user-name">Nama Peserta</p>
+          </div>
+        </div>
+
+        <form id="form-upload" novalidate>
+          <!-- TAHAP 1: FOTO 3:4, FOTO KK, & DATA WAJIB (NIK, AYAH, IBU) -->
+          <div id="step-identitas">
+            <span class="step-badge">Tahap 1 dari 2 • Foto &amp; Data KK</span>
+
+            <div class="upload-grid">
+              <div class="file-box" id="box-foto">
+                <div class="file-icon" id="icon-foto"><i data-lucide="camera"></i></div>
+                <div class="file-title">Pasfoto Resmi (3:4)</div>
+                <div class="file-name" id="name-foto">Format JPG/PNG</div>
+                <input type="file" class="file-input" id="inp-foto" accept="image/*" />
+              </div>
+
+              <div class="file-box" id="box-kk">
+                <div class="file-icon" id="icon-kk"><i data-lucide="credit-card"></i></div>
+                <div class="file-title">Foto Kartu Keluarga (KK)</div>
+                <div class="file-name" id="name-kk">Format JPG/PNG</div>
+                <input type="file" class="file-input" id="inp-kk" accept="image/*" />
+              </div>
+            </div>
+
+            <!-- MUNCUL OTOMATIS SETELAH FOTO KK BERHASIL DIUPLOAD -->
+            <div id="kk-data-fields" class="kk-fields-wrapper" style="display: none;">
+              <div class="kk-fields-title">Data Identitas Sesuai KK</div>
+              <p class="kk-fields-sub">Foto KK terdeteksi. Silakan lengkapi data wajib berikut sebelum melanjutkan ke unggah berkas.</p>
+
+              <div class="form-group">
+                <label for="inp-nik">NIK Peserta</label>
+                <input type="text" id="inp-nik" class="form-control" inputmode="numeric" maxlength="16" placeholder="Masukkan 16 digit NIK sesuai KK" autocomplete="off" />
+                <span class="input-hint" id="nik-hint">0/16 digit angka</span>
+              </div>
+
+              <div class="form-group">
+                <label for="inp-ayah">Nama Ayah Kandung</label>
+                <input type="text" id="inp-ayah" class="form-control" placeholder="Sesuai yang tertera di KK" autocomplete="off" />
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="inp-ibu">Nama Ibu Kandung</label>
+                <input type="text" id="inp-ibu" class="form-control" placeholder="Sesuai yang tertera di KK" autocomplete="off" />
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="btn-next-step" style="display: none; margin-top: 8px;" onclick="goToStep(2)">
+              Selanjutnya <i data-lucide="arrow-right" style="width: 18px;"></i>
+            </button>
+          </div>
+
+          <!-- TAHAP 2: BERKAS FILE DOKUMEN -->
+          <div id="step-berkas" style="display: none;">
+            <span class="step-badge">Tahap 2 dari 2 • Unggah Berkas Dokumen</span>
+
+            <div class="upload-grid">
+              <div class="file-box" id="box-pernyataan">
+                <div class="file-icon" id="icon-pernyataan"><i data-lucide="file-signature"></i></div>
+                <div class="file-title">Surat Pernyataan</div>
+                <div class="file-name" id="name-pernyataan">Format PDF/Word</div>
+                <input type="file" class="file-input" id="inp-pernyataan" accept=".pdf,.doc,.docx" />
+              </div>
+
+              <div class="file-box" id="box-kesediaan">
+                <div class="file-icon" id="icon-kesediaan"><i data-lucide="check-square"></i></div>
+                <div class="file-title">Surat Kesediaan</div>
+                <div class="file-name" id="name-kesediaan">Format PDF/Word</div>
+                <input type="file" class="file-input" id="inp-kesediaan" accept=".pdf,.doc,.docx" />
+              </div>
+
+              <div class="file-box" id="box-rekomendasi">
+                <div class="file-icon" id="icon-rekomendasi"><i data-lucide="award"></i></div>
+                <div class="file-title">Surat Delegasi/Tugas</div>
+                <div class="file-name" id="name-rekomendasi">Format PDF/Word</div>
+                <input type="file" class="file-input" id="inp-rekomendasi" accept=".pdf,.doc,.docx" />
+              </div>
+
+              <div class="file-box" id="box-biodata">
+                <div class="file-icon" id="icon-biodata"><i data-lucide="contact-2"></i></div>
+                <div class="file-title">Biodata Peserta</div>
+                <div class="file-name" id="name-biodata">Format PDF/Word</div>
+                <input type="file" class="file-input" id="inp-biodata" accept=".pdf,.doc,.docx" />
+              </div>
+
+              <div class="file-box" id="box-esai">
+                <div class="file-icon" id="icon-esai"><i data-lucide="book-open"></i></div>
+                <div class="file-title">Naskah Esai</div>
+                <div class="file-name" id="name-esai">Format PDF/Word</div>
+                <input type="file" class="file-input" id="inp-esai" accept=".pdf,.doc,.docx" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="btn-submit-upload" style="display: none;">
+              Transmisi Berkas <i data-lucide="upload-cloud" style="width: 18px;"></i>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- SECTION 4: RESULT -->
+      <section id="sec-result" class="section" style="text-align: center; padding-top: 40px;">
+        <div class="result-icon icon-success" id="res-icon">
+           <i data-lucide="check" style="width: 32px; height: 32px; stroke-width: 3;"></i>
+        </div>
+        <h2 id="res-title" style="margin-bottom: 12px; font-weight: 700; font-size: 1.5rem;">Selesai</h2>
+        <p id="res-desc" style="color: var(--text-secondary); margin-bottom: 32px; font-size: 0.95rem; line-height:1.6;"></p>
+        <button class="btn btn-outline" onclick="location.reload()">Selesai &amp; Kembali</button>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODAL OVERLAY -->
+  <div class="overlay" id="overlay">
+    <div class="modal-content" id="modal-loading">
+      <div class="spinner"></div>
+      <div class="modal-title" id="loading-title">Memverifikasi</div>
+      <div class="modal-desc" id="loading-desc">Mohon tunggu sebentar...</div>
+    </div>
+    <div class="modal-content" id="modal-alert" style="display: none; background: white; border-radius: 24px; padding: 32px 24px; box-shadow: var(--shadow-float); border: 1px solid var(--border);">
+      <div class="result-icon icon-error" style="margin-bottom: 16px;">
+        <i data-lucide="alert-circle" style="width: 28px; height: 28px;"></i>
+      </div>
+      <div class="modal-title" id="alert-title">Kesalahan</div>
+      <div class="modal-desc" id="alert-desc" style="margin-bottom: 24px;">Data tidak ditemukan.</div>
+      <button class="btn btn-outline" onclick="closeModal()">Mengerti</button>
+    </div>
+  </div>
+
+  <script>
+    // --- GANTI URL DI BAWAH INI DENGAN URL DEPLOY YANG BARU ---
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwpdRU8YMQCNVe15fgY7wMi5w9aTaoM5fo4GPrP7-EaOei2ZzaAPPG2z0huwDJBgi-z/exec";
+
+    let currentUser = null;
+    let missingList = [];
+    let currentUploadStep = 1;
+    
+    const ui = {
+      overlay: document.getElementById('overlay'),
+      loading: document.getElementById('modal-loading'),
+      alert: document.getElementById('modal-alert'),
+      sections: ['sec-auth', 'sec-multiple', 'sec-upload', 'sec-result']
+    };
+
+    function switchSection(id) {
+      ui.sections.forEach(sec => {
+        document.getElementById(sec).classList.remove('active');
+        setTimeout(() => document.getElementById(sec).style.display = 'none', 50);
+      });
+      setTimeout(() => {
+        document.getElementById(id).style.display = 'block';
+        setTimeout(() => document.getElementById(id).classList.add('active'), 10);
+      }, 50);
+    }
+
+    function showLoading(title, desc) {
+      ui.overlay.classList.add('active');
+      ui.loading.style.display = 'block';
+      ui.alert.style.display = 'none';
+      document.getElementById('loading-title').innerText = title;
+      document.getElementById('loading-desc').innerText = desc;
+    }
+
+    function showAlert(title, desc) {
+      ui.overlay.classList.add('active');
+      ui.loading.style.display = 'none';
+      ui.alert.style.display = 'block';
+      document.getElementById('alert-title').innerText = title;
+      document.getElementById('alert-desc').innerText = desc;
+    }
+
+    function closeModal() { ui.overlay.classList.remove('active'); }
+
+    // --- FORM 1: AUTH ---
+    document.getElementById("form-auth").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        action: "check_auth",
+        nama: document.getElementById("auth-nama").value,
+        delegasi: document.getElementById("auth-delegasi").value,
+        tanggalLahir: document.getElementById("auth-tgl").value
+      };
+
+      showLoading("Pemindaian Berkas", "Mencocokkan enkripsi data Anda...");
+
+      try {
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+        const data = await res.json();
+        closeModal();
+
+        setTimeout(() => {
+          if (data.status === "not_found") {
+            showAlert("Identitas Tidak Ditemukan", "Pastikan ejaan Nama, Ranting/Delegasi, dan Tanggal Lahir sesuai dengan form pendaftaran awal.");
+          } else if (data.status === "multiple") {
+            renderTwins(data.users);
+          } else if (data.status === "found") {
+            handleFoundUser(data.user, data.isComplete, data.missingFiles);
+          }
+        }, 300);
+
+      } catch(e) {
+        showAlert("Koneksi Terputus", "Sistem gagal terhubung ke server. Periksa jaringan Anda.");
+      }
+    });
+
+    // --- MULTIPLE LOGIC ---
+    function renderTwins(users) {
+      const container = document.getElementById("twins-container");
+      container.innerHTML = "";
+      
+      users.forEach(u => {
+        const card = document.createElement("div");
+        card.className = `account-card ${u.isComplete ? 'locked' : ''}`;
+        
+        const statusHtml = u.isComplete 
+          ? `<div style="color:var(--text-secondary);"><i data-lucide="lock" style="width:16px;"></i></div>`
+          : `<div style="color:var(--accent);"><i data-lucide="chevron-right"></i></div>`;
+
+        card.innerHTML = `
+          <div class="acc-info">
+            <h4>${u.nama}</h4>
+            <p>${u.code} • ${u.delegasi}</p>
+          </div>
+          ${statusHtml}
+        `;
+
+        if (!u.isComplete) {
+          card.onclick = () => handleFoundUser(u, false, u.missingFiles);
+        } else {
+          card.onclick = () => showAlert("Berkas Terkunci", "Berkas untuk identitas ini telah lengkap disubmit sebelumnya.");
+        }
+        
+        container.appendChild(card);
+      });
+      lucide.createIcons();
+      switchSection("sec-multiple");
+    }
+
+    function handleFoundUser(user, isComplete, missing) {
+      if (isComplete) {
+        document.getElementById('res-icon').innerHTML = `<i data-lucide="shield-check" style="width:32px; stroke-width:2.5;"></i>`;
+        document.getElementById('res-title').innerText = "Data Terlindungi";
+        document.getElementById('res-desc').innerHTML = `Halo <strong>${user.nama}</strong>, sistem mencatat bahwa seluruh persyaratan berkas Anda <strong>telah lengkap dan divalidasi</strong>.`;
+        switchSection("sec-result");
+        lucide.createIcons();
+      } else {
+        currentUser = user;
+        missingList = missing;
+        document.getElementById("upload-user-name").innerText = `${user.nama} • ${user.code}`;
+        setupUploadForm();
+        goToStep(1);
+        switchSection("sec-upload");
+      }
+    }
+
+    // --- KONFIGURASI SEMUA KEY FILE ---
+    const step1Keys = ["foto", "kk"];
+    const docKeys = ["pernyataan", "kesediaan", "rekomendasi", "biodata", "esai"];
+    const allKeys = [...step1Keys, ...docKeys];
+
+    const iconMap = {
+      'foto': 'camera',
+      'kk': 'credit-card',
+      'pernyataan': 'file-signature',
+      'kesediaan': 'check-square',
+      'rekomendasi': 'award',
+      'biodata': 'contact-2',
+      'esai': 'book-open'
+    };
+
+    const defaultHintMap = {
+      'foto': 'Format JPG/PNG',
+      'kk': 'Format JPG/PNG',
+      'pernyataan': 'Format PDF/Word',
+      'kesediaan': 'Format PDF/Word',
+      'rekomendasi': 'Format PDF/Word',
+      'biodata': 'Format PDF/Word',
+      'esai': 'Format PDF/Word'
+    };
+
+    function setupUploadForm() {
+      // Tahap 1: Foto 3:4 & Foto KK
+      const boxFoto = document.getElementById("box-foto");
+      const inpFoto = document.getElementById("inp-foto");
+      if (!missingList || missingList.includes("foto")) {
+        boxFoto.style.display = "block";
+        inpFoto.dataset.required = "true";
+      } else {
+        boxFoto.style.display = "none";
+        inpFoto.dataset.required = "false";
+      }
+
+      // Foto KK selalu ditampilkan di Tahap 1 kecuali nanti GAS menandai sudah lengkap
+      const boxKK = document.getElementById("box-kk");
+      const inpKK = document.getElementById("inp-kk");
+      boxKK.style.display = "block";
+      inpKK.dataset.required = "true";
+
+      // Tahap 2: Berkas dokumen
+      docKeys.forEach(k => {
+        const box = document.getElementById(`box-${k}`);
+        const inp = document.getElementById(`inp-${k}`);
+        if (!missingList || missingList.includes(k)) {
+          box.style.display = "block";
+          inp.dataset.required = "true";
+        } else {
+          box.style.display = "none";
+          inp.dataset.required = "false";
+        }
+      });
+
+      checkStep1Ready();
+      checkAllDocFiles();
+    }
+
+    function goToStep(step) {
+      currentUploadStep = step;
+      const step1 = document.getElementById("step-identitas");
+      const step2 = document.getElementById("step-berkas");
+      const title = document.getElementById("upload-step-title");
+
+      if (step === 1) {
+        step1.style.display = "block";
+        step2.style.display = "none";
+        title.innerText = "Data & Foto Identitas";
+      } else {
+        step1.style.display = "none";
+        step2.style.display = "block";
+        title.innerText = "Unggah Berkas";
+        checkAllDocFiles();
+      }
+
+      document.getElementById("content-panel").scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function handleBackUpload() {
+      if (currentUploadStep === 2) {
+        goToStep(1);
+      } else {
+        location.reload();
+      }
+    }
+
+    // --- EVENT LISTENER UPLOAD FILE ---
+    allKeys.forEach(key => {
+      document.getElementById(`inp-${key}`).addEventListener("change", function() {
+        const box = document.getElementById(`box-${key}`);
+        const nameEl = document.getElementById(`name-${key}`);
+        const iconWrap = document.getElementById(`icon-${key}`);
+        
+        if (this.files.length > 0) {
+          box.classList.add("filled");
+          nameEl.innerText = this.files[0].name;
+          iconWrap.innerHTML = `<i data-lucide="check-circle-2"></i>`;
+        } else {
+          box.classList.remove("filled");
+          nameEl.innerText = defaultHintMap[key];
+          iconWrap.innerHTML = `<i data-lucide="${iconMap[key]}"></i>`;
+        }
+        lucide.createIcons();
+
+        // Jika Foto KK diupload, tampilkan form NIK, Ayah, Ibu
+        if (key === "kk") {
+          const kkFields = document.getElementById("kk-data-fields");
+          kkFields.style.display = this.files.length > 0 ? "block" : "none";
+        }
+
+        if (step1Keys.includes(key)) {
+          checkStep1Ready();
+        } else {
+          checkAllDocFiles();
+        }
+      });
+    });
+
+    // --- VALIDASI INPUT DATA KK (NIK, AYAH, IBU) ---
+    const inpNik = document.getElementById("inp-nik");
+    const inpAyah = document.getElementById("inp-ayah");
+    const inpIbu = document.getElementById("inp-ibu");
+    const nikHint = document.getElementById("nik-hint");
+
+    inpNik.addEventListener("input", function() {
+      // Hanya izinkan angka
+      this.value = this.value.replace(/\D/g, "").slice(0, 16);
+      const len = this.value.length;
+      if (len === 16) {
+        nikHint.innerText = "16/16 digit angka (Valid)";
+        nikHint.classList.add("valid");
+      } else {
+        nikHint.innerText = `${len}/16 digit angka`;
+        nikHint.classList.remove("valid");
+      }
+      checkStep1Ready();
+    });
+
+    [inpAyah, inpIbu].forEach(el => {
+      el.addEventListener("input", checkStep1Ready);
+    });
+
+    function checkStep1Ready() {
+      const inpFoto = document.getElementById("inp-foto");
+      const inpKK = document.getElementById("inp-kk");
+
+      const fotoOk = inpFoto.dataset.required !== "true" || inpFoto.files.length > 0;
+      const kkOk = inpKK.files.length > 0;
+      const nikOk = inpNik.value.trim().length === 16;
+      const ayahOk = inpAyah.value.trim().length > 0;
+      const ibuOk = inpIbu.value.trim().length > 0;
+
+      const ready = fotoOk && kkOk && nikOk && ayahOk && ibuOk;
+      document.getElementById("btn-next-step").style.display = ready ? "flex" : "none";
+    }
+
+    function checkAllDocFiles() {
+      const needs = docKeys
+        .map(k => document.getElementById(`inp-${k}`))
+        .filter(i => i.dataset.required === "true");
+      const ready = needs.every(i => i.files.length > 0);
+      document.getElementById("btn-submit-upload").style.display = ready ? "flex" : "none";
+    }
+
+    // --- KOMPRESI GAMBAR & BASE64 ---
+    function processFile(file) {
+      return new Promise((resolve) => {
+        if (!file.type.startsWith("image/")) {
+          const r = new FileReader();
+          r.onload = () => resolve({ name: file.name, type: file.type, base64: r.result.split(",")[1] });
+          r.readAsDataURL(file);
+          return;
+        }
+        const img = new Image();
+        const r = new FileReader();
+        r.onload = (e) => {
+          img.src = e.target.result;
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > 1200) { h = Math.round((h * 1200) / w); w = 1200; }
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve({ name: file.name.replace(/\.[^.]+$/, ".jpg"), type: "image/jpeg", base64: canvas.toDataURL("image/jpeg", 0.85).split(",")[1] });
+          };
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    // --- SUBMIT SEMUA DATA & BERKAS SEKALIGUS ---
+    document.getElementById("form-upload").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showLoading("Transmisi Sedang Berjalan", "Mengamankan data identitas dan seluruh berkas ke server...");
+      
+      try {
+        let processed = {};
+        
+        for (const k of allKeys) {
+          const inp = document.getElementById(`inp-${k}`);
+          if (inp && inp.files.length > 0) {
+            processed[k] = await processFile(inp.files[0]);
+          }
+        }
+        
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ 
+            action: "upload_files", 
+            code: currentUser.code, 
+            nama: currentUser.nama, 
+            delegasi: currentUser.delegasi,
+            nik: inpNik.value.trim(),
+            namaAyah: inpAyah.value.trim(),
+            namaIbu: inpIbu.value.trim(),
+            files: processed 
+          })
+        });
+        const result = await res.json();
+        
+        if (result.status === "success") {
+          closeModal();
+          setTimeout(() => {
+            document.getElementById('res-icon').innerHTML = `<i data-lucide="check" style="width:32px; stroke-width:3;"></i>`;
+            document.getElementById('res-title').innerText = "Transmisi Berhasil";
+            document.getElementById('res-desc').innerHTML = `Luar biasa, <strong>${currentUser.nama}</strong>. Data identitas beserta seluruh berkas persyaratan Anda telah disinkronisasi ke dalam Pangkalan Data.`;
+            switchSection("sec-result");
+            lucide.createIcons();
+            confetti({ particleCount: 100, spread: 70, colors: ['#000000', '#71717a', '#d4d4d8'] });
+          }, 400);
+        } else throw new Error();
+      } catch(err) {
+        showAlert("Transmisi Gagal", "Terjadi gangguan jaringan saat pengiriman. Harap perkecil ukuran file atau coba lagi.");
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => { lucide.createIcons(); });
+  </script>
+</body>
+</html>
