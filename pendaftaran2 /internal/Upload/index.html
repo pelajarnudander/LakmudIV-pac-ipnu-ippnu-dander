@@ -108,11 +108,11 @@
         <form id="form-auth">
           <div class="form-group">
             <label>Nama Lengkap</label>
-            <input type="text" id="auth-nama" class="form-control" placeholder="Sesuai pendaftaran" required autocomplete="off" />
+            <input type="text" id="auth-nama" class="form-control" placeholder="Sesuai pendaftaran (huruf besar/kecil bebas)" required autocomplete="off" />
           </div>
           <div class="form-group">
             <label>Asal Delegasi / Ranting</label>
-            <input type="text" id="auth-delegasi" class="form-control" placeholder="Contoh: PAC IPNU Dander" required autocomplete="off" />
+            <input type="text" id="auth-delegasi" class="form-control" placeholder="Contoh: PAC IPNU Dander (huruf besar/kecil bebas)" required autocomplete="off" />
           </div>
           <div class="form-group">
             <label>Tanggal Lahir</label>
@@ -272,7 +272,7 @@
   </div>
 
   <script>
-    // --- GANTI URL DI BAWAH INI DENGAN URL DEPLOY YANG BARU ---
+    // --- URL DEPLOY TETAP (TIDAK DIRUBAH) ---
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwpdRU8YMQCNVe15fgY7wMi5w9aTaoM5fo4GPrP7-EaOei2ZzaAPPG2z0huwDJBgi-z/exec";
 
     let currentUser = null;
@@ -320,8 +320,8 @@
       e.preventDefault();
       const payload = {
         action: "check_auth",
-        nama: document.getElementById("auth-nama").value,
-        delegasi: document.getElementById("auth-delegasi").value,
+        nama: document.getElementById("auth-nama").value.trim().replace(/\s+/g, " "),
+        delegasi: document.getElementById("auth-delegasi").value.trim().replace(/\s+/g, " "),
         tanggalLahir: document.getElementById("auth-tgl").value
       };
 
@@ -334,7 +334,7 @@
 
         setTimeout(() => {
           if (data.status === "not_found") {
-            showAlert("Identitas Tidak Ditemukan", "Pastikan ejaan Nama, Ranting/Delegasi, dan Tanggal Lahir sesuai dengan form pendaftaran awal.");
+            showAlert("Identitas Tidak Ditemukan", "Pastikan Nama, Ranting/Delegasi, dan Tanggal Lahir sesuai dengan form pendaftaran awal.");
           } else if (data.status === "multiple") {
             renderTwins(data.users);
           } else if (data.status === "found") {
@@ -423,7 +423,6 @@
     };
 
     function setupUploadForm() {
-      // Tahap 1: Foto 3:4 & Foto KK
       const boxFoto = document.getElementById("box-foto");
       const inpFoto = document.getElementById("inp-foto");
       if (!missingList || missingList.includes("foto")) {
@@ -434,13 +433,11 @@
         inpFoto.dataset.required = "false";
       }
 
-      // Foto KK selalu ditampilkan di Tahap 1 kecuali nanti GAS menandai sudah lengkap
       const boxKK = document.getElementById("box-kk");
       const inpKK = document.getElementById("inp-kk");
       boxKK.style.display = "block";
       inpKK.dataset.required = "true";
 
-      // Tahap 2: Berkas dokumen
       docKeys.forEach(k => {
         const box = document.getElementById(`box-${k}`);
         const inp = document.getElementById(`inp-${k}`);
@@ -485,7 +482,6 @@
       }
     }
 
-    // --- EVENT LISTENER UPLOAD FILE ---
     allKeys.forEach(key => {
       document.getElementById(`inp-${key}`).addEventListener("change", function() {
         const box = document.getElementById(`box-${key}`);
@@ -503,7 +499,6 @@
         }
         lucide.createIcons();
 
-        // Jika Foto KK diupload, tampilkan form NIK, Ayah, Ibu
         if (key === "kk") {
           const kkFields = document.getElementById("kk-data-fields");
           kkFields.style.display = this.files.length > 0 ? "block" : "none";
@@ -517,14 +512,12 @@
       });
     });
 
-    // --- VALIDASI INPUT DATA KK (NIK, AYAH, IBU) ---
     const inpNik = document.getElementById("inp-nik");
     const inpAyah = document.getElementById("inp-ayah");
     const inpIbu = document.getElementById("inp-ibu");
     const nikHint = document.getElementById("nik-hint");
 
     inpNik.addEventListener("input", function() {
-      // Hanya izinkan angka
       this.value = this.value.replace(/\D/g, "").slice(0, 16);
       const len = this.value.length;
       if (len === 16) {
@@ -563,7 +556,6 @@
       document.getElementById("btn-submit-upload").style.display = ready ? "flex" : "none";
     }
 
-    // --- KOMPRESI GAMBAR & BASE64 ---
     function processFile(file) {
       return new Promise((resolve) => {
         if (!file.type.startsWith("image/")) {
@@ -590,7 +582,6 @@
       });
     }
 
-    // --- SUBMIT SEMUA DATA & BERKAS SEKALIGUS ---
     document.getElementById("form-upload").addEventListener("submit", async (e) => {
       e.preventDefault();
       showLoading("Transmisi Sedang Berjalan", "Mengamankan data identitas dan seluruh berkas ke server...");
