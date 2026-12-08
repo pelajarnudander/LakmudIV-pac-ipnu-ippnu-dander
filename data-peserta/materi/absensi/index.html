@@ -9,8 +9,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>LAKMUD IV — Scanner Presensi</title>
 
-  <link rel="manifest" href="./manifest.webmanifest" />
-
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -90,7 +88,7 @@
     .btn--success:active:not(:disabled) { background: #047857; }
     .btn--ghost { background: #E5E7EB; color: var(--navy); }
     .btn--navy { background: var(--navy); color: #FFFFFF; }
-    .btn--sm { width: auto; min-height: 38px; padding: 8px 14px; font-size: 13px; }
+    .btn--sm { width: auto; min-height: 34px; padding: 6px 12px; font-size: 12px; border-radius: 8px; }
 
     /* Header */
     .header {
@@ -104,16 +102,8 @@
       gap: 10px;
     }
 
-    .header__title {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .header__sub {
-      font-size: 12px;
-      color: #A7A9F7;
-      margin-top: 2px;
-    }
+    .header__title { font-size: 15px; font-weight: 700; }
+    .header__sub { font-size: 12px; color: #A7A9F7; margin-top: 2px; }
 
     .status-badge {
       display: inline-flex;
@@ -128,13 +118,7 @@
       flex-shrink: 0;
     }
 
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #10B981;
-    }
-
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #10B981; }
     .dot--offline { background: #F59E0B; }
 
     /* Kamera */
@@ -148,13 +132,20 @@
     .cam-box {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3;
+      min-height: 260px;
       background: #0B0F19;
+      overflow: hidden;
     }
 
-    .cam-box video {
+    #reader {
       width: 100%;
-      height: 100%;
+    }
+
+    #reader video,
+    #fallbackVideo {
+      width: 100% !important;
+      height: auto !important;
+      max-height: 360px;
       object-fit: cover;
       display: block;
     }
@@ -166,20 +157,22 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
+      z-index: 2;
     }
 
     .reticle__box {
-      width: 64%;
-      max-width: 220px;
+      width: 62%;
+      max-width: 210px;
       aspect-ratio: 1 / 1;
       border: 2.5px solid var(--cobalt);
       border-radius: 16px;
-      box-shadow: 0 0 0 9999px rgba(11, 15, 25, 0.42);
+      box-shadow: 0 0 0 9999px rgba(11, 15, 25, 0.36);
     }
 
     .cam-overlay {
       position: absolute;
       inset: 0;
+      z-index: 4;
       background: rgba(17, 24, 39, 0.88);
       color: #FFFFFF;
       display: flex;
@@ -209,9 +202,34 @@
     .cam-foot {
       background: var(--navy);
       color: #CBD5E1;
-      padding: 10px 14px;
+      padding: 9px 12px;
       font-size: 12px;
-      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cam-tools {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tool-btn--on {
+      background: var(--cobalt);
     }
 
     /* Hasil Scan */
@@ -347,18 +365,26 @@
 
     <section class="cam-card">
       <div class="cam-box">
-        <video id="video" playsinline muted autoplay></video>
+        <div id="reader"></div>
+        <video id="fallbackVideo" class="hidden" playsinline muted autoplay></video>
         <div class="reticle"><div class="reticle__box"></div></div>
 
-        <div id="camOverlay" class="cam-overlay hidden">
-          <div id="camSpinner" class="spinner hidden"></div>
-          <span id="camMsg">Menyiapkan kamera...</span>
+        <div id="camOverlay" class="cam-overlay">
+          <div id="camSpinner" class="spinner"></div>
+          <span id="camMsg">Menyiapkan kamera & pembaca QR...</span>
           <button id="btnEnableCam" class="btn btn--primary btn--sm hidden" type="button">
             Aktifkan Kamera
           </button>
         </div>
       </div>
-      <div class="cam-foot">Arahkan QR (dari kartu / layar HP) ke kotak tengah</div>
+      <div class="cam-foot">
+        <span id="camStatusText">Arahkan QR (kartu / layar HP)</span>
+        <div class="cam-tools">
+          <button id="btnTorch" class="tool-btn hidden" type="button">Senter</button>
+          <button id="btnPickImage" class="tool-btn" type="button">Scan Gambar</button>
+        </div>
+      </div>
+      <input id="fileInput" type="file" accept="image/*" class="hidden" />
     </section>
 
     <section id="resultCard" class="result-card hidden" aria-live="polite">
@@ -397,14 +423,17 @@
         API_URL: 'https://script.google.com/macros/s/AKfycbwgDPtaluTWLlomiBN9B-XsrUv9772aqyJzl6bDgKOc4xzT1Vu6EV4OmvSgYWrlNKi4-w/exec',
         TIMEOUT_MS: 22000,
         MAX_RETRIES: 4,
-        SCAN_MS: 90,
         AUTO_FAIL_RESUME_MS: 1600,
         AUTO_ALREADY_RESUME_MS: 2300,
         AUTO_SUCCESS_RESUME_MS: 1500,
-        COOLDOWN_MS: 2500,
-        JSQR_SOURCES: [
-          './jsqr.min.js',
-          'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'
+        COOLDOWN_MS: 2400,
+        HTML5_QR_CDNS: [
+          'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.9/html5-qrcode.min.js',
+          'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js'
+        ],
+        JSQR_CDNS: [
+          'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js',
+          'https://unpkg.com/jsqr@1.4.0/dist/jsQR.min.js'
         ]
       };
 
@@ -417,7 +446,19 @@
         nextTimer: null,
         pendingScan: null,
         audioCtx: null,
-        cam: { active: false, stream: null, raf: null, lastAt: 0, detector: null, canvas: null, ctx: null }
+        libsLoaded: false,
+        camTransition: Promise.resolve(),
+        cam: {
+          html5: null,
+          active: false,
+          torchOn: false,
+          fallbackStream: null,
+          raf: null,
+          lastJsQrAt: 0,
+          fullFrameTick: false,
+          canvas: null,
+          ctx: null
+        }
       };
 
       const $ = (id) => document.getElementById(id);
@@ -426,11 +467,16 @@
         sessionLabel: $('sessionLabel'),
         netDot: $('netDot'),
         netText: $('netText'),
-        video: $('video'),
+        reader: $('reader'),
+        fallbackVideo: $('fallbackVideo'),
         camOverlay: $('camOverlay'),
         camSpinner: $('camSpinner'),
         camMsg: $('camMsg'),
         btnEnableCam: $('btnEnableCam'),
+        camStatusText: $('camStatusText'),
+        btnTorch: $('btnTorch'),
+        btnPickImage: $('btnPickImage'),
+        fileInput: $('fileInput'),
         resultCard: $('resultCard'),
         resultTop: $('resultTop'),
         resultTitle: $('resultTitle'),
@@ -495,6 +541,43 @@
         els.netText.textContent = online ? 'Online' : 'Offline';
       }
 
+      function setCamOverlay(show, msg = '', spin = false, btn = false) {
+        els.camOverlay.classList.toggle('hidden', !show);
+        els.camMsg.textContent = msg;
+        els.camSpinner.classList.toggle('hidden', !spin);
+        els.btnEnableCam.classList.toggle('hidden', !btn);
+      }
+
+      /* =====================================================================
+       * PEMUAT LIBRARY QR CDN (MANDIRI DALAM 1 FILE INDEX.HTML)
+       * ===================================================================== */
+      function loadScriptChain(urls, checkGlobal) {
+        if (checkGlobal()) return Promise.resolve(true);
+        return new Promise((resolve) => {
+          let idx = 0;
+          const tryNext = () => {
+            if (checkGlobal()) return resolve(true);
+            if (idx >= urls.length) return resolve(false);
+            const s = document.createElement('script');
+            s.src = urls[idx++];
+            s.async = true;
+            s.onload = () => (checkGlobal() ? resolve(true) : tryNext());
+            s.onerror = () => { s.remove(); tryNext(); };
+            document.head.appendChild(s);
+          };
+          tryNext();
+        });
+      }
+
+      async function ensureLibraries() {
+        if (state.libsLoaded) return;
+        await Promise.all([
+          loadScriptChain(CONFIG.HTML5_QR_CDNS, () => typeof window.Html5Qrcode !== 'undefined'),
+          loadScriptChain(CONFIG.JSQR_CDNS, () => typeof window.jsQR !== 'undefined')
+        ]);
+        state.libsLoaded = true;
+      }
+
       /* =====================================================================
        * API GOOGLE APPS SCRIPT
        * ===================================================================== */
@@ -555,166 +638,306 @@
       }
 
       /* =====================================================================
-       * KAMERA SCANNER (SUPPORT QR DI HP, KERTAS, & KARTU)
+       * KAMERA & DUAL-ENGINE DECODER (HTML5-QRCODE + JSQR)
        * ===================================================================== */
-      function setCamOverlay(show, msg = '', spin = false, btn = false) {
-        els.camOverlay.classList.toggle('hidden', !show);
-        els.camMsg.textContent = msg;
-        els.camSpinner.classList.toggle('hidden', !spin);
-        els.btnEnableCam.classList.toggle('hidden', !btn);
+      function getActiveVideoEl() {
+        if (!els.fallbackVideo.classList.contains('hidden')) return els.fallbackVideo;
+        return els.reader.querySelector('video');
       }
 
-      function loadJsQr() {
-        if (window.jsQR) return Promise.resolve();
-        return new Promise((resolve, reject) => {
-          let idx = 0;
-          const tryNext = () => {
-            if (idx >= CONFIG.JSQR_SOURCES.length) return reject(new Error('Pembaca QR gagal dimuat.'));
-            const s = document.createElement('script');
-            s.src = CONFIG.JSQR_SOURCES[idx++];
-            s.async = true;
-            s.onload = () => (window.jsQR ? resolve() : tryNext());
-            s.onerror = () => { s.remove(); tryNext(); };
-            document.head.appendChild(s);
-          };
-          tryNext();
-        });
+      function setupTrackFeatures() {
+        const video = getActiveVideoEl();
+        const stream = video && video.srcObject;
+        const track = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+        if (!track) return;
+
+        try {
+          if (track.getCapabilities && track.applyConstraints) {
+            const caps = track.getCapabilities();
+            if (caps.focusMode && caps.focusMode.includes('continuous')) {
+              track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+            }
+            els.btnTorch.classList.toggle('hidden', !caps.torch);
+            state.cam.torchOn = false;
+            els.btnTorch.classList.remove('tool-btn--on');
+            els.btnTorch.textContent = 'Senter';
+          }
+        } catch (_) {}
       }
 
-      async function initDecoder() {
-        await loadJsQr();
-        if ('BarcodeDetector' in window && window.BarcodeDetector.getSupportedFormats) {
+      async function toggleTorch() {
+        const video = getActiveVideoEl();
+        const stream = video && video.srcObject;
+        const track = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+        if (!track || !track.applyConstraints) return;
+
+        try {
+          const next = !state.cam.torchOn;
+          await track.applyConstraints({ advanced: [{ torch: next }] });
+          state.cam.torchOn = next;
+          els.btnTorch.classList.toggle('tool-btn--on', next);
+          els.btnTorch.textContent = next ? 'Senter On' : 'Senter';
+        } catch (_) {}
+      }
+
+      function onQrDecoded(rawText) {
+        if (state.mode !== 'scanning') return;
+        const token = String(rawText || '').trim();
+        if (!token) return;
+        const inCooldown = token === state.lastToken && Date.now() < state.cooldownUntil;
+        if (inCooldown) return;
+        verifyQr(token, 'qr');
+      }
+
+      function startJsQrWatcher() {
+        if (state.cam.raf) cancelAnimationFrame(state.cam.raf);
+        if (!window.jsQR) return;
+
+        const tick = (now) => {
+          if (!state.cam.active) return;
+          state.cam.raf = requestAnimationFrame(tick);
+
+          if (state.mode !== 'scanning' || now - state.cam.lastJsQrAt < 130) return;
+          state.cam.lastJsQrAt = now;
+
+          const v = getActiveVideoEl();
+          if (!v || v.readyState < v.HAVE_ENOUGH_DATA || !v.videoWidth || !v.videoHeight) return;
+
           try {
-            const f = await window.BarcodeDetector.getSupportedFormats();
-            if (f.includes('qr_code')) {
-              state.cam.detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-              return;
+            if (!state.cam.canvas) {
+              state.cam.canvas = document.createElement('canvas');
+              state.cam.ctx = state.cam.canvas.getContext('2d', { willReadFrequently: true });
+            }
+
+            const vw = v.videoWidth;
+            const vh = v.videoHeight;
+            state.cam.fullFrameTick = !state.cam.fullFrameTick;
+
+            if (state.cam.fullFrameTick) {
+              // Pass 1: Crop kotak tengah untuk QR kecil/padat
+              const crop = Math.floor(Math.min(vw, vh) * 0.8);
+              const sx = Math.floor((vw - crop) / 2);
+              const sy = Math.floor((vh - crop) / 2);
+              const out = Math.min(crop, 600);
+              state.cam.canvas.width = out;
+              state.cam.canvas.height = out;
+              state.cam.ctx.drawImage(v, sx, sy, crop, crop, 0, 0, out, out);
+              const img = state.cam.ctx.getImageData(0, 0, out, out);
+              const code = window.jsQR(img.data, out, out, { inversionAttempts: 'attemptBoth' });
+              if (code?.data) onQrDecoded(code.data);
+            } else {
+              // Pass 2: Seluruh frame untuk QR besar atau agak pinggir
+              const w = Math.min(vw, 640);
+              const h = Math.floor(vh * (w / vw));
+              state.cam.canvas.width = w;
+              state.cam.canvas.height = h;
+              state.cam.ctx.drawImage(v, 0, 0, w, h);
+              const img = state.cam.ctx.getImageData(0, 0, w, h);
+              const code = window.jsQR(img.data, w, h, { inversionAttempts: 'attemptBoth' });
+              if (code?.data) onQrDecoded(code.data);
+            }
+          } catch (_) {}
+        };
+        state.cam.raf = requestAnimationFrame(tick);
+      }
+
+      async function stopCameraInternal() {
+        state.cam.active = false;
+        if (state.cam.raf) {
+          cancelAnimationFrame(state.cam.raf);
+          state.cam.raf = null;
+        }
+        els.btnTorch.classList.add('hidden');
+
+        if (state.cam.html5) {
+          try {
+            const st = state.cam.html5.getState();
+            if (st === 2 || st === 3) {
+              await state.cam.html5.stop();
             }
           } catch (_) {}
         }
-        state.cam.detector = null;
+
+        if (state.cam.fallbackStream) {
+          state.cam.fallbackStream.getTracks().forEach((t) => t.stop());
+          state.cam.fallbackStream = null;
+        }
+        els.fallbackVideo.srcObject = null;
+        els.fallbackVideo.classList.add('hidden');
+      }
+
+      async function startCameraInternal() {
+        await stopCameraInternal();
+        setCamOverlay(true, 'Mengaktifkan kamera...', true, false);
+        els.camStatusText.textContent = 'Menyiapkan kamera...';
+
+        try {
+          await ensureLibraries();
+
+          if (!window.Html5Qrcode && !window.jsQR) {
+            throw new Error('Library QR gagal dimuat dari internet.');
+          }
+
+          if (window.Html5Qrcode) {
+            els.reader.classList.remove('hidden');
+            els.fallbackVideo.classList.add('hidden');
+
+            if (!state.cam.html5) {
+              state.cam.html5 = new window.Html5Qrcode('reader', {
+                formatsToSupport: [window.Html5QrcodeSupportedFormats.QR_CODE],
+                experimentalFeatures: { useBarCodeDetectorIfSupported: false },
+                verbose: false
+              });
+            }
+
+            const scanCfg = { fps: 12, disableFlip: false };
+            let started = false;
+
+            try {
+              await state.cam.html5.start(
+                { facingMode: 'environment' },
+                scanCfg,
+                (text) => onQrDecoded(text),
+                () => {}
+              );
+              started = true;
+            } catch (_) {
+              // Fallback: pilih kamera dari daftar perangkat (berguna di laptop / HP tertentu)
+              const cams = await window.Html5Qrcode.getCameras();
+              if (cams && cams.length > 0) {
+                const rear = cams.find((c) => /back|rear|belakang|environment/i.test(c.label));
+                const targetCam = rear || cams[cams.length - 1];
+                await state.cam.html5.start(
+                  targetCam.id,
+                  scanCfg,
+                  (text) => onQrDecoded(text),
+                  () => {}
+                );
+                started = true;
+              }
+            }
+
+            if (started) {
+              state.cam.active = true;
+              setCamOverlay(false);
+              els.camStatusText.textContent = 'Kamera aktif — arahkan QR';
+              setTimeout(setupTrackFeatures, 350);
+              startJsQrWatcher();
+              return;
+            }
+          }
+
+          // Fallback murni jika html5-qrcode gagal termuat namun jsQR ada
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.jsQR) {
+            els.reader.classList.add('hidden');
+            els.fallbackVideo.classList.remove('hidden');
+            const stream = await navigator.mediaDevices.getUserMedia({
+              audio: false,
+              video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+            });
+            state.cam.fallbackStream = stream;
+            els.fallbackVideo.srcObject = stream;
+            await els.fallbackVideo.play();
+            state.cam.active = true;
+            setCamOverlay(false);
+            els.camStatusText.textContent = 'Kamera aktif — arahkan QR';
+            setTimeout(setupTrackFeatures, 350);
+            startJsQrWatcher();
+            return;
+          }
+
+          throw new Error('Kamera tidak tersedia.');
+        } catch (err) {
+          await stopCameraInternal();
+          els.camStatusText.textContent = 'Kamera belum aktif';
+          setCamOverlay(true, 'Kamera belum aktif. Izinkan kamera lalu ketuk tombol di bawah.', false, true);
+        }
+      }
+
+      function startCamera() {
+        state.camTransition = state.camTransition.then(startCameraInternal, startCameraInternal);
+        return state.camTransition;
       }
 
       function stopCamera() {
-        state.cam.active = false;
-        if (state.cam.raf) cancelAnimationFrame(state.cam.raf);
-        state.cam.raf = null;
-        if (state.cam.stream) {
-          state.cam.stream.getTracks().forEach((t) => t.stop());
-          state.cam.stream = null;
-        }
-        els.video.srcObject = null;
+        state.camTransition = state.camTransition.then(stopCameraInternal, stopCameraInternal);
+        return state.camTransition;
       }
 
-      async function startCamera() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          setCamOverlay(true, 'Kamera tidak didukung. Gunakan kolom ID di bawah.', false, false);
-          return;
-        }
-        stopCamera();
-        state.cam.active = true;
-        setCamOverlay(true, 'Mengaktifkan kamera...', true, false);
-
-        try {
-          await initDecoder();
-          if (!state.cam.active) return;
-
-          const stream = await navigator.mediaDevices.getUserMedia({
-            audio: false,
-            video: {
-              facingMode: { ideal: 'environment' },
-              width: { ideal: 1280 },
-              height: { ideal: 720 }
+      /* =====================================================================
+       * SCAN DARI FILE GAMBAR / SCREENSHOT QR DI HP
+       * ===================================================================== */
+      function decodeImageWithJsQr(file) {
+        return new Promise((resolve, reject) => {
+          if (!window.jsQR) return reject(new Error('jsQR tidak tersedia'));
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const maxSide = 1200;
+              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.floor(img.width * scale));
+              const h = Math.max(1, Math.floor(img.height * scale));
+              const c = document.createElement('canvas');
+              c.width = w;
+              c.height = h;
+              const ctx = c.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const data = ctx.getImageData(0, 0, w, h);
+              const res = window.jsQR(data.data, w, h, { inversionAttempts: 'attemptBoth' });
+              if (res?.data) resolve(res.data);
+              else reject(new Error('QR tidak ditemukan pada gambar.'));
+            } catch (e) {
+              reject(e);
+            } finally {
+              URL.revokeObjectURL(url);
             }
-          });
-
-          if (!state.cam.active) {
-            stream.getTracks().forEach((t) => t.stop());
-            return;
-          }
-
-          // Aktifkan autofokus berkelanjutan jika didukung kamera HP (bagus untuk layar HP & kartu dekat)
-          const track = stream.getVideoTracks()[0];
-          if (track && track.getCapabilities && track.applyConstraints) {
-            try {
-              const caps = track.getCapabilities();
-              if (caps.focusMode && caps.focusMode.includes('continuous')) {
-                await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
-              }
-            } catch (_) {}
-          }
-
-          state.cam.stream = stream;
-          els.video.srcObject = stream;
-          await els.video.play();
-          setCamOverlay(false);
-          scanLoop();
-        } catch (_) {
-          stopCamera();
-          setCamOverlay(true, 'Kamera belum aktif. Ketuk tombol di bawah.', false, true);
-        }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('Gambar gagal dibuka.'));
+          };
+          img.src = url;
+        });
       }
 
-      function scanLoop() {
-        if (!state.cam.active) return;
+      async function handleFileScan(file) {
+        if (!file) return;
+        clearTimeout(state.nextTimer);
+        state.mode = 'checking';
+        setCamOverlay(true, 'Membaca QR dari gambar...', true, false);
+        await stopCamera();
 
-        state.cam.raf = requestAnimationFrame(async (now) => {
-          if (!state.cam.active) return;
-
-          if (state.mode !== 'scanning' || now - state.cam.lastAt < CONFIG.SCAN_MS) {
-            scanLoop();
-            return;
-          }
-          state.cam.lastAt = now;
-
-          const v = els.video;
-          if (v.readyState >= v.HAVE_ENOUGH_DATA && v.videoWidth > 0) {
+        let decoded = null;
+        try {
+          await ensureLibraries();
+          if (state.cam.html5) {
             try {
-              let qr = null;
-
-              // 1. Coba BarcodeDetector bawaan browser jika tersedia
-              if (state.cam.detector) {
-                try {
-                  const res = await state.cam.detector.detect(v);
-                  if (res && res[0]?.rawValue) qr = res[0].rawValue;
-                } catch (_) {
-                  state.cam.detector = null;
-                }
-              }
-
-              // 2. Fallback / utama via jsQR dengan crop fokus kotak tengah + dukung layar gelap (attemptBoth)
-              if (!qr && window.jsQR) {
-                if (!state.cam.canvas) {
-                  state.cam.canvas = document.createElement('canvas');
-                  state.cam.ctx = state.cam.canvas.getContext('2d', { willReadFrequently: true });
-                }
-                const vw = v.videoWidth;
-                const vh = v.videoHeight;
-                const cropSize = Math.floor(Math.min(vw, vh) * 0.78);
-                const sx = Math.floor((vw - cropSize) / 2);
-                const sy = Math.floor((vh - cropSize) / 2);
-                const outSize = Math.min(cropSize, 640);
-
-                state.cam.canvas.width = outSize;
-                state.cam.canvas.height = outSize;
-                state.cam.ctx.drawImage(v, sx, sy, cropSize, cropSize, 0, 0, outSize, outSize);
-
-                const img = state.cam.ctx.getImageData(0, 0, outSize, outSize);
-                const code = window.jsQR(img.data, outSize, outSize, { inversionAttempts: 'attemptBoth' });
-                if (code?.data) qr = code.data;
-              }
-
-              if (qr) {
-                const token = qr.trim();
-                const inCooldown = token === state.lastToken && Date.now() < state.cooldownUntil;
-                if (token && !inCooldown) {
-                  verifyQr(token, 'qr');
-                }
-              }
+              decoded = await state.cam.html5.scanFile(file, false);
             } catch (_) {}
           }
-          scanLoop();
-        });
+          if (!decoded && window.jsQR) {
+            decoded = await decodeImageWithJsQr(file);
+          }
+        } catch (_) {}
+
+        if (decoded && decoded.trim()) {
+          state.mode = 'scanning';
+          await verifyQr(decoded.trim(), 'qr');
+        } else {
+          beep(false);
+          state.mode = 'done';
+          setCamOverlay(false);
+          showResult({
+            type: 'error',
+            title: 'QR TIDAK TERBACA',
+            time: nowTime(),
+            participant: null,
+            message: 'QR tidak ditemukan di gambar tersebut. Mengulang scan otomatis...',
+            showActions: false
+          });
+          state.nextTimer = setTimeout(() => resumeScan(false), CONFIG.AUTO_FAIL_RESUME_MS);
+        }
       }
 
       /* =====================================================================
@@ -759,7 +982,6 @@
             return;
           }
 
-          // QR VALID & SIAP DIKIRIM -> Tampilkan Tombol "Kirim Data"
           beep(true);
           state.mode = 'preview';
           state.pendingScan = {
@@ -779,7 +1001,6 @@
           });
           if (source === 'manual') els.manualInput.value = '';
         } catch (err) {
-          // GAGAL -> Tanpa tombol ulangi, langsung otomatis scan lagi
           beep(false);
           state.mode = 'done';
 
@@ -807,7 +1028,7 @@
       }
 
       /* =====================================================================
-       * LANGKAH 2: KIRIM DATA KE GOOGLE SHEET SAAT TOMBOL "KIRIM DATA" DIKLIK
+       * LANGKAH 2: KIRIM DATA SAAT TOMBOL "KIRIM DATA" DITEKAN
        * ===================================================================== */
       async function sendPendingData() {
         if (state.mode !== 'preview' || !state.pendingScan) return;
@@ -859,7 +1080,6 @@
             });
             state.nextTimer = setTimeout(() => resumeScan(true), CONFIG.AUTO_FAIL_RESUME_MS);
           } else {
-            // Gangguan jaringan sementara -> tombol Kirim Data tetap aktif agar data tidak hilang
             state.mode = 'preview';
             els.btnSendData.disabled = false;
             els.btnCancel.disabled = false;
@@ -900,12 +1120,10 @@
         }
 
         els.resultMsg.textContent = message || '';
-
         els.btnSendData.disabled = false;
         els.btnCancel.disabled = false;
         els.btnSendData.textContent = 'Kirim Data';
         els.actionRow.classList.toggle('hidden', !showActions);
-
         els.resultCard.classList.remove('hidden');
       }
 
@@ -917,7 +1135,8 @@
         els.resultCard.classList.add('hidden');
         setCamOverlay(false);
 
-        const track = state.cam.stream?.getVideoTracks?.()[0];
+        const v = getActiveVideoEl();
+        const track = v?.srcObject?.getVideoTracks?.()[0];
         if (!state.cam.active || !track || track.readyState !== 'live') {
           startCamera();
         }
@@ -928,11 +1147,17 @@
         window.addEventListener('online', updateNet);
         window.addEventListener('offline', updateNet);
 
-        if ('serviceWorker' in navigator && window.isSecureContext) {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        }
-
         els.btnEnableCam.addEventListener('click', startCamera);
+        els.btnTorch.addEventListener('click', toggleTorch);
+        els.btnPickImage.addEventListener('click', () => {
+          els.fileInput.value = '';
+          els.fileInput.click();
+        });
+        els.fileInput.addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) handleFileScan(f);
+        });
+
         els.btnSendData.addEventListener('click', sendPendingData);
         els.btnCancel.addEventListener('click', () => resumeScan(true));
 
