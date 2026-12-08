@@ -27,6 +27,8 @@
 
       --success-bg: #ECFDF5;
       --success-border: #A7F3D0;
+      --info-bg: #EEF2FF;
+      --info-border: #C7D2FE;
       --warning-bg: #FFFBEB;
       --warning-border: #FDE68A;
       --danger-bg: #FEF2F2;
@@ -74,10 +76,19 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn--primary { background: var(--cobalt); color: #FFFFFF; }
-    .btn--primary:active { background: var(--cobalt-hover); }
+    .btn--primary:active:not(:disabled) { background: var(--cobalt-hover); }
+    .btn--success { background: #059669; color: #FFFFFF; }
+    .btn--success:active:not(:disabled) { background: #047857; }
+    .btn--ghost { background: #E5E7EB; color: var(--navy); }
     .btn--navy { background: var(--navy); color: #FFFFFF; }
     .btn--sm { width: auto; min-height: 38px; padding: 8px 14px; font-size: 13px; }
 
@@ -158,8 +169,8 @@
     }
 
     .reticle__box {
-      width: 62%;
-      max-width: 210px;
+      width: 64%;
+      max-width: 220px;
       aspect-ratio: 1 / 1;
       border: 2.5px solid var(--cobalt);
       border-radius: 16px;
@@ -203,7 +214,7 @@
       text-align: center;
     }
 
-    /* Hasil Scan 1 Peserta */
+    /* Hasil Scan */
     .result-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -211,6 +222,7 @@
       overflow: hidden;
     }
 
+    .result-card--ready { border-color: var(--info-border); }
     .result-card--success { border-color: var(--success-border); }
     .result-card--already { border-color: var(--warning-border); }
     .result-card--error { border-color: var(--danger-border); }
@@ -224,6 +236,7 @@
       font-weight: 700;
     }
 
+    .result-top--ready { background: var(--info-bg); color: #3730A3; }
     .result-top--success { background: var(--success-bg); color: #065F46; }
     .result-top--already { background: var(--warning-bg); color: #92400E; }
     .result-top--error { background: var(--danger-bg); color: #991B1B; }
@@ -271,7 +284,17 @@
     .person__name { font-size: 16px; font-weight: 700; color: var(--navy); }
     .person__id { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: var(--cobalt); margin-top: 2px; }
     .person__del { font-size: 13px; color: var(--slate); margin-top: 2px; }
-    .result-msg { font-size: 12px; color: var(--slate); }
+    .result-msg { font-size: 12px; color: var(--slate); line-height: 1.45; word-break: break-word; }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-row .btn--ghost {
+      width: auto;
+      min-width: 88px;
+    }
 
     /* Input Manual Cadangan */
     .manual-form {
@@ -335,12 +358,12 @@
           </button>
         </div>
       </div>
-      <div class="cam-foot">Arahkan QR peserta ke kotak tengah</div>
+      <div class="cam-foot">Arahkan QR (dari kartu / layar HP) ke kotak tengah</div>
     </section>
 
     <section id="resultCard" class="result-card hidden" aria-live="polite">
-      <div id="resultTop" class="result-top result-top--success">
-        <span id="resultTitle">ABSENSI BERHASIL</span>
+      <div id="resultTop" class="result-top result-top--ready">
+        <span id="resultTitle">QR TERDETEKSI</span>
         <span id="resultTime" class="result-time">--:--</span>
       </div>
       <div class="result-body">
@@ -353,13 +376,16 @@
           </div>
         </div>
         <p id="resultMsg" class="result-msg"></p>
-        <button id="btnNext" class="btn btn--primary" type="button">Scan Lagi</button>
+        <div id="actionRow" class="action-row hidden">
+          <button id="btnSendData" class="btn btn--success" type="button">Kirim Data</button>
+          <button id="btnCancel" class="btn btn--ghost" type="button">Batal</button>
+        </div>
       </div>
     </section>
 
     <form id="manualForm" class="manual-form" novalidate>
       <input id="manualInput" class="input" type="text" autocomplete="off" autocapitalize="characters" placeholder="ID Peserta (jika QR rusak)" required />
-      <button class="btn btn--navy" type="submit">Absen</button>
+      <button class="btn btn--navy" type="submit">Cek</button>
     </form>
   </main>
 
@@ -369,11 +395,13 @@
 
       const CONFIG = {
         API_URL: 'https://script.google.com/macros/s/AKfycbwgDPtaluTWLlomiBN9B-XsrUv9772aqyJzl6bDgKOc4xzT1Vu6EV4OmvSgYWrlNKi4-w/exec',
-        TIMEOUT_MS: 18000,
+        TIMEOUT_MS: 22000,
         MAX_RETRIES: 4,
-        SCAN_MS: 100,
-        AUTO_NEXT_MS: 2000,
-        COOLDOWN_MS: 2600,
+        SCAN_MS: 90,
+        AUTO_FAIL_RESUME_MS: 1600,
+        AUTO_ALREADY_RESUME_MS: 2300,
+        AUTO_SUCCESS_RESUME_MS: 1500,
+        COOLDOWN_MS: 2500,
         JSQR_SOURCES: [
           './jsqr.min.js',
           'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'
@@ -383,11 +411,11 @@
       const RETRYABLE = new Set(['SERVER_BUSY', 'LOCK_TIMEOUT', 'RATE_LIMITED', 'TEMPORARY_UNAVAILABLE']);
 
       const state = {
-        locked: false,
-        busy: false,
+        mode: 'scanning', // 'scanning' | 'checking' | 'preview' | 'sending' | 'done'
         lastToken: '',
         cooldownUntil: 0,
         nextTimer: null,
+        pendingScan: null,
         audioCtx: null,
         cam: { active: false, stream: null, raf: null, lastAt: 0, detector: null, canvas: null, ctx: null }
       };
@@ -414,7 +442,9 @@
         pId: $('pId'),
         pDel: $('pDel'),
         resultMsg: $('resultMsg'),
-        btnNext: $('btnNext'),
+        actionRow: $('actionRow'),
+        btnSendData: $('btnSendData'),
+        btnCancel: $('btnCancel'),
         manualForm: $('manualForm'),
         manualInput: $('manualInput')
       };
@@ -434,9 +464,13 @@
         return 'tx-' + Date.now() + '-' + Math.random().toString(16).slice(2, 10);
       }
 
+      function nowTime() {
+        return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+
       function beep(ok) {
         try {
-          if (navigator.vibrate) navigator.vibrate(ok ? [50, 30, 50] : 160);
+          if (navigator.vibrate) navigator.vibrate(ok ? [50, 30, 50] : 140);
           const Ctx = window.AudioContext || window.webkitAudioContext;
           if (!Ctx) return;
           if (!state.audioCtx) state.audioCtx = new Ctx();
@@ -501,7 +535,7 @@
 
             if (!json || json.ok !== true) {
               const code = json?.error_code || 'API_ERROR';
-              const err = new Error(json?.message || 'Gagal memproses absensi.');
+              const err = new Error(json?.message || 'Gagal memproses data.');
               err.code = code;
               err.data = json?.data || null;
               err.retryable = RETRYABLE.has(code);
@@ -521,7 +555,7 @@
       }
 
       /* =====================================================================
-       * KAMERA SCANNER
+       * KAMERA SCANNER (SUPPORT QR DI HP, KERTAS, & KARTU)
        * ===================================================================== */
       function setCamOverlay(show, msg = '', spin = false, btn = false) {
         els.camOverlay.classList.toggle('hidden', !show);
@@ -548,6 +582,7 @@
       }
 
       async function initDecoder() {
+        await loadJsQr();
         if ('BarcodeDetector' in window && window.BarcodeDetector.getSupportedFormats) {
           try {
             const f = await window.BarcodeDetector.getSupportedFormats();
@@ -558,7 +593,6 @@
           } catch (_) {}
         }
         state.cam.detector = null;
-        await loadJsQr();
       }
 
       function stopCamera() {
@@ -587,12 +621,27 @@
 
           const stream = await navigator.mediaDevices.getUserMedia({
             audio: false,
-            video: { facingMode: { ideal: 'environment' }, width: { ideal: 720 }, height: { ideal: 720 } }
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            }
           });
 
           if (!state.cam.active) {
             stream.getTracks().forEach((t) => t.stop());
             return;
+          }
+
+          // Aktifkan autofokus berkelanjutan jika didukung kamera HP (bagus untuk layar HP & kartu dekat)
+          const track = stream.getVideoTracks()[0];
+          if (track && track.getCapabilities && track.applyConstraints) {
+            try {
+              const caps = track.getCapabilities();
+              if (caps.focusMode && caps.focusMode.includes('continuous')) {
+                await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+              }
+            } catch (_) {}
           }
 
           state.cam.stream = stream;
@@ -611,7 +660,8 @@
 
         state.cam.raf = requestAnimationFrame(async (now) => {
           if (!state.cam.active) return;
-          if (state.locked || now - state.cam.lastAt < CONFIG.SCAN_MS) {
+
+          if (state.mode !== 'scanning' || now - state.cam.lastAt < CONFIG.SCAN_MS) {
             scanLoop();
             return;
           }
@@ -621,21 +671,36 @@
           if (v.readyState >= v.HAVE_ENOUGH_DATA && v.videoWidth > 0) {
             try {
               let qr = null;
+
+              // 1. Coba BarcodeDetector bawaan browser jika tersedia
               if (state.cam.detector) {
-                const res = await state.cam.detector.detect(v);
-                if (res && res[0]?.rawValue) qr = res[0].rawValue;
-              } else if (window.jsQR) {
+                try {
+                  const res = await state.cam.detector.detect(v);
+                  if (res && res[0]?.rawValue) qr = res[0].rawValue;
+                } catch (_) {
+                  state.cam.detector = null;
+                }
+              }
+
+              // 2. Fallback / utama via jsQR dengan crop fokus kotak tengah + dukung layar gelap (attemptBoth)
+              if (!qr && window.jsQR) {
                 if (!state.cam.canvas) {
                   state.cam.canvas = document.createElement('canvas');
                   state.cam.ctx = state.cam.canvas.getContext('2d', { willReadFrequently: true });
                 }
-                const w = Math.min(v.videoWidth, 640);
-                const h = Math.floor(v.videoHeight * (w / v.videoWidth));
-                state.cam.canvas.width = w;
-                state.cam.canvas.height = h;
-                state.cam.ctx.drawImage(v, 0, 0, w, h);
-                const img = state.cam.ctx.getImageData(0, 0, w, h);
-                const code = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+                const vw = v.videoWidth;
+                const vh = v.videoHeight;
+                const cropSize = Math.floor(Math.min(vw, vh) * 0.78);
+                const sx = Math.floor((vw - cropSize) / 2);
+                const sy = Math.floor((vh - cropSize) / 2);
+                const outSize = Math.min(cropSize, 640);
+
+                state.cam.canvas.width = outSize;
+                state.cam.canvas.height = outSize;
+                state.cam.ctx.drawImage(v, sx, sy, cropSize, cropSize, 0, 0, outSize, outSize);
+
+                const img = state.cam.ctx.getImageData(0, 0, outSize, outSize);
+                const code = window.jsQR(img.data, outSize, outSize, { inversionAttempts: 'attemptBoth' });
                 if (code?.data) qr = code.data;
               }
 
@@ -643,7 +708,7 @@
                 const token = qr.trim();
                 const inCooldown = token === state.lastToken && Date.now() < state.cooldownUntil;
                 if (token && !inCooldown) {
-                  submitQr(token, 'qr');
+                  verifyQr(token, 'qr');
                 }
               }
             } catch (_) {}
@@ -653,55 +718,158 @@
       }
 
       /* =====================================================================
-       * PROSES ABSENSI NYATA PER 1 QR
+       * LANGKAH 1: CEK DATA QR PESERTA (GAGAL -> OTOMATIS SCAN LAGI)
        * ===================================================================== */
-      async function submitQr(token, source) {
-        if (state.busy) return;
-        clearTimeout(state.nextTimer);
-        state.locked = true;
-        state.busy = true;
-        state.lastToken = token;
+      async function verifyQr(token, source) {
+        if (state.mode === 'checking' || state.mode === 'sending') return;
 
-        setCamOverlay(true, 'Memverifikasi QR...', true, false);
+        clearTimeout(state.nextTimer);
+        state.mode = 'checking';
+        state.lastToken = token;
+        state.pendingScan = null;
+
+        setCamOverlay(true, 'Memeriksa QR peserta...', true, false);
         els.resultCard.classList.add('hidden');
 
         try {
           const data = await apiCall(
-            'scan_attendance',
-            { qr_token: token, source, tx_id: uuid() },
-            CONFIG.MAX_RETRIES,
-            (attempt, max) => setCamOverlay(true, `Server antre (${attempt}/${max})...`, true, false)
+            'lookup_participant',
+            { qr_token: token },
+            2,
+            (attempt, max) => setCamOverlay(true, `Menghubungi server (${attempt}/${max})...`, true, false)
           );
 
-          const already = data?.status === 'ALREADY_ATTENDED' || data?.already_attended === true;
+          if (data?.session_name) {
+            els.sessionLabel.textContent = data.session_name;
+          }
+
+          if (data?.already_attended) {
+            beep(true);
+            state.mode = 'done';
+            showResult({
+              type: 'already',
+              title: 'SUDAH ABSEN',
+              time: data.recorded_time || nowTime(),
+              participant: data.participant || null,
+              message: data.message || 'Peserta sudah tercatat hadir sebelumnya.',
+              showActions: false
+            });
+            if (source === 'manual') els.manualInput.value = '';
+            state.nextTimer = setTimeout(() => resumeScan(true), CONFIG.AUTO_ALREADY_RESUME_MS);
+            return;
+          }
+
+          // QR VALID & SIAP DIKIRIM -> Tampilkan Tombol "Kirim Data"
           beep(true);
+          state.mode = 'preview';
+          state.pendingScan = {
+            token,
+            source,
+            txId: uuid(),
+            participant: data.participant
+          };
+
           showResult({
-            type: already ? 'already' : 'success',
-            title: already ? 'SUDAH ABSEN' : 'ABSENSI BERHASIL',
-            time: data?.server_time_display || new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-            participant: data?.participant || null,
-            message: data?.message || (already ? 'Peserta sudah tercatat hadir sebelumnya.' : 'Data tercatat di Sheet.')
+            type: 'ready',
+            title: 'QR VALID — SIAP KIRIM',
+            time: nowTime(),
+            participant: data.participant || null,
+            message: 'Periksa data peserta di atas lalu tekan "Kirim Data".',
+            showActions: true
+          });
+          if (source === 'manual') els.manualInput.value = '';
+        } catch (err) {
+          // GAGAL -> Tanpa tombol ulangi, langsung otomatis scan lagi
+          beep(false);
+          state.mode = 'done';
+
+          const errTitle = err.code === 'QR_NOT_FOUND'
+            ? 'QR TIDAK DIKENALI'
+            : (err.code === 'PARTICIPANT_INACTIVE' ? 'PESERTA NONAKTIF' : 'SCAN GAGAL');
+
+          const errMsg = err.code === 'QR_NOT_FOUND'
+            ? `QR tidak terdaftar (Terbaca: "${token}"). Mengulang scan otomatis...`
+            : `${err.message} Mengulang scan otomatis...`;
+
+          showResult({
+            type: 'error',
+            title: errTitle,
+            time: nowTime(),
+            participant: err.data?.participant || null,
+            message: errMsg,
+            showActions: false
           });
 
-          if (source === 'manual') els.manualInput.value = '';
-          state.nextTimer = setTimeout(() => resumeScan(true), CONFIG.AUTO_NEXT_MS);
-        } catch (err) {
-          const already = err.code === 'ALREADY_ATTENDED';
-          beep(already);
-          showResult({
-            type: already ? 'already' : 'error',
-            title: already ? 'SUDAH ABSEN' : (err.code === 'QR_NOT_FOUND' ? 'QR TIDAK DIKENALI' : 'GAGAL ABSEN'),
-            time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-            participant: err.data?.participant || null,
-            message: err.message
-          });
+          state.nextTimer = setTimeout(() => resumeScan(true), CONFIG.AUTO_FAIL_RESUME_MS);
         } finally {
-          state.busy = false;
           setCamOverlay(false);
         }
       }
 
-      function showResult({ type, title, time, participant, message }) {
+      /* =====================================================================
+       * LANGKAH 2: KIRIM DATA KE GOOGLE SHEET SAAT TOMBOL "KIRIM DATA" DIKLIK
+       * ===================================================================== */
+      async function sendPendingData() {
+        if (state.mode !== 'preview' || !state.pendingScan) return;
+
+        const pending = state.pendingScan;
+        state.mode = 'sending';
+        els.btnSendData.disabled = true;
+        els.btnCancel.disabled = true;
+        els.btnSendData.textContent = 'Mengirim...';
+        els.resultMsg.textContent = 'Menyimpan absensi ke Google Sheet...';
+
+        try {
+          const data = await apiCall(
+            'scan_attendance',
+            { qr_token: pending.token, source: pending.source, tx_id: pending.txId },
+            CONFIG.MAX_RETRIES,
+            (attempt, max) => {
+              els.resultMsg.textContent = `Server antre (${attempt}/${max}), mengirim ulang...`;
+            }
+          );
+
+          const already = data?.status === 'ALREADY_ATTENDED' || data?.already_attended === true;
+          beep(true);
+          state.mode = 'done';
+          state.pendingScan = null;
+
+          showResult({
+            type: already ? 'already' : 'success',
+            title: already ? 'SUDAH ABSEN' : 'DATA TERKIRIM',
+            time: data?.server_time_display || nowTime(),
+            participant: data?.participant || pending.participant,
+            message: data?.message || 'Data absensi berhasil disimpan ke Google Sheet.',
+            showActions: false
+          });
+
+          state.nextTimer = setTimeout(() => resumeScan(true), CONFIG.AUTO_SUCCESS_RESUME_MS);
+        } catch (err) {
+          beep(false);
+          if (err.code === 'QR_NOT_FOUND' || err.code === 'PARTICIPANT_INACTIVE') {
+            state.mode = 'done';
+            state.pendingScan = null;
+            showResult({
+              type: 'error',
+              title: 'GAGAL KIRIM',
+              time: nowTime(),
+              participant: pending.participant,
+              message: `${err.message} Mengulang scan otomatis...`,
+              showActions: false
+            });
+            state.nextTimer = setTimeout(() => resumeScan(true), CONFIG.AUTO_FAIL_RESUME_MS);
+          } else {
+            // Gangguan jaringan sementara -> tombol Kirim Data tetap aktif agar data tidak hilang
+            state.mode = 'preview';
+            els.btnSendData.disabled = false;
+            els.btnCancel.disabled = false;
+            els.btnSendData.textContent = 'Kirim Data';
+            els.resultMsg.textContent = `Gagal kirim: ${err.message} Tekan "Kirim Data" lagi.`;
+          }
+        }
+      }
+
+      function showResult({ type, title, time, participant, message, showActions }) {
         els.resultCard.className = `result-card result-card--${type}`;
         els.resultTop.className = `result-top result-top--${type}`;
         els.resultTitle.textContent = title;
@@ -732,15 +900,27 @@
         }
 
         els.resultMsg.textContent = message || '';
+
+        els.btnSendData.disabled = false;
+        els.btnCancel.disabled = false;
+        els.btnSendData.textContent = 'Kirim Data';
+        els.actionRow.classList.toggle('hidden', !showActions);
+
         els.resultCard.classList.remove('hidden');
       }
 
       function resumeScan(withCooldown) {
         clearTimeout(state.nextTimer);
+        state.pendingScan = null;
         state.cooldownUntil = withCooldown ? Date.now() + CONFIG.COOLDOWN_MS : 0;
-        state.locked = false;
+        state.mode = 'scanning';
         els.resultCard.classList.add('hidden');
-        if (!state.cam.active) startCamera();
+        setCamOverlay(false);
+
+        const track = state.cam.stream?.getVideoTracks?.()[0];
+        if (!state.cam.active || !track || track.readyState !== 'live') {
+          startCamera();
+        }
       }
 
       function bootstrap() {
@@ -753,16 +933,23 @@
         }
 
         els.btnEnableCam.addEventListener('click', startCamera);
-        els.btnNext.addEventListener('click', () => resumeScan(false));
+        els.btnSendData.addEventListener('click', sendPendingData);
+        els.btnCancel.addEventListener('click', () => resumeScan(true));
+
         els.manualForm.addEventListener('submit', (e) => {
           e.preventDefault();
           const v = els.manualInput.value.trim();
-          if (v) submitQr(v, 'manual');
+          if (v && state.mode !== 'checking' && state.mode !== 'sending') {
+            verifyQr(v, 'manual');
+          }
         });
 
         document.addEventListener('visibilitychange', () => {
-          if (document.hidden) stopCamera();
-          else if (!state.busy) startCamera();
+          if (document.hidden) {
+            stopCamera();
+          } else if (state.mode !== 'checking' && state.mode !== 'sending') {
+            startCamera();
+          }
         });
 
         apiCall('get_scanner_status', {}, 0).then((d) => {
