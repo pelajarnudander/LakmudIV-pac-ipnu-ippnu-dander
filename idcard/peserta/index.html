@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Pendaftaran ID Card</title>
+
+  <!-- Font Modern: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Generator QR Code Lokal di Browser (1000x1000px Super Tajam) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #f4f6fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border: #e2e8f0;
+      --border-soft: #f1f5f9;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
+      --shadow-float: 0 25px 65px -12px rgba(15, 23, 42, 0.24), 0 8px 24px -8px rgba(15, 23, 42, 0.12);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(at 10% 0%, rgba(79, 70, 229, 0.08) 0px, transparent 45%),
+        radial-gradient(at 90% 10%, rgba(16, 185, 129, 0.06) 0px, transparent 40%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    /* ================= HEADER ================= */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 20px -6px rgba(79, 70, 229, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .brand-text p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .btn-refresh {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .btn-refresh:hover:not(:disabled) {
+      border-color: #cbd5e1;
+      background: var(--bg-subtle);
+      transform: translateY(-1px);
+    }
+
+    .btn-refresh:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-refresh.spinning svg {
+      animation: spin 0.8s linear infinite;
+    }
+
+    /* ================= STATS GRID ================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-info span {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .stat-info strong {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+    }
+
+    .stat-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stat-icon.total { background: var(--primary-soft); color: var(--primary); }
+    .stat-icon.done { background: var(--emerald-soft); color: var(--emerald); }
+    .stat-icon.pending { background: var(--amber-soft); color: var(--amber); }
+
+    /* ================= MAIN PANEL ================= */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: #ffffff;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 380px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 40px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .search-box input:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ================= TABLE ================= */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead th {
+      padding: 13px 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-soft);
+      transition: background-color 0.15s ease;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: #f8faff;
+    }
+
+    tbody td {
+      padding: 15px 20px;
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+
+    .col-no {
+      width: 60px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.8125rem;
+    }
+
+    .id-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .nama-peserta {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-badge.terdaftar {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .status-badge.belum {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .date-sub {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* ================= ACTION BUTTONS ================= */
+    .btn-register {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.35);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-register:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px -4px rgba(79, 70, 229, 0.45);
+    }
+
+    .btn-register:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-pdf-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-pdf-link:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* ================= EMPTY & ERROR STATE ================= */
+    .state-box {
+      padding: 56px 24px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .state-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .state-icon.error {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .state-box h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .state-box p {
+      font-size: 0.875rem;
+      max-width: 480px;
+      margin: 0 auto 16px;
+    }
+
+    /* ================= SKELETON LOADER ================= */
+    .skeleton-line {
+      height: 14px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+
+    /* =========================================================================
+       POP-UP FLOATING MODERN TANPA LATAR BELAKANG GELAP (TRANSPARAN)
+    ========================================================================= */
+    .popup-container {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+      background: transparent;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .popup-container.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .popup-card {
+      width: 100%;
+      max-width: 430px;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      border-radius: 22px;
+      box-shadow: var(--shadow-float);
+      padding: 24px;
+      pointer-events: auto;
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .popup-container.show .popup-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .popup-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .popup-status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .popup-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.25s ease;
+    }
+
+    .popup-icon.loading {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .popup-icon.loading svg {
+      animation: spin 0.9s linear infinite;
+    }
+
+    .popup-icon.success {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .popup-icon.error {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .popup-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .popup-subtitle {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .timer-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.825rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.2s ease;
+    }
+
+    .step-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: #e2e8f0;
+      color: #64748b;
+      transition: all 0.2s ease;
+    }
+
+    .step-item.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .step-item.active .step-dot {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.16);
+    }
+
+    .step-item.done {
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    .step-item.done .step-dot {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    .step-item.failed {
+      color: var(--rose);
+      font-weight: 700;
+    }
+
+    .step-item.failed .step-dot {
+      background: var(--rose);
+      color: #ffffff;
+    }
+
+    .popup-message {
+      font-size: 0.8125rem;
+      padding: 10px 13px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .popup-message.info {
+      background: #f8fafc;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .popup-message.slow {
+      background: var(--amber-soft);
+      color: #92400e;
+      border: 1px solid var(--amber-border);
+    }
+
+    .popup-message.success {
+      background: var(--emerald-soft);
+      color: #065f46;
+      border: 1px solid var(--emerald-border);
+    }
+
+    .popup-message.error {
+      background: var(--rose-soft);
+      color: #9f1239;
+      border: 1px solid var(--rose-border);
+    }
+
+    .popup-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-popup {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.825rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-popup-secondary {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-popup-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-popup-primary {
+      background: var(--emerald);
+      border: 1px solid var(--emerald);
+      color: #ffffff;
+    }
+
+    .btn-popup-primary:hover {
+      background: #047857;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 20px 14px 48px; }
+      .stats-grid { grid-template-columns: 1fr; gap: 12px; }
+      .toolbar { padding: 14px 16px; }
+      .search-box { max-width: 100%; }
+      .filter-pills { width: 100%; justify-content: space-between; }
+      .filter-btn { flex: 1; text-align: center; }
+      thead th, tbody td { padding: 12px 14px; }
+      .col-no { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="9" cy="10" r="2" />
+            <path d="M15 8h2" />
+            <path d="M15 12h2" />
+            <path d="M7 16h10" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Generator ID Card Otomatis</h1>
+          <p>Pencetakan ID Card &amp; QR Code langsung ke Google Drive</p>
+        </div>
+      </div>
+
+      <button id="btnRefresh" class="btn-refresh" onclick="muatDataPeserta()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+          <path d="M21 3v5h-5" />
+        </svg>
+        <span>Segarkan Data</span>
+      </button>
+    </header>
+
+    <!-- KARTU STATISTIK -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-info">
+          <span>Total Peserta</span>
+          <strong id="statTotal">-</strong>
+        </div>
+        <div class="stat-icon total">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <span>Sudah Terdaftar</span>
+          <strong id="statDone">-</strong>
+        </div>
+        <div class="stat-icon done">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <span>Belum Terdaftar</span>
+          <strong id="statPending">-</strong>
+        </div>
+        <div class="stat-icon pending">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL TABEL PESERTA -->
+    <main class="panel">
+      <div class="toolbar">
+        <div class="search-box">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input type="text" id="searchInput" placeholder="Cari nama peserta atau ID unik..." oninput="renderTabel()" />
+        </div>
+
+        <div class="filter-pills">
+          <button class="filter-btn active" data-filter="all" onclick="ubahFilter('all', this)">Semua</button>
+          <button class="filter-btn" data-filter="belum" onclick="ubahFilter('belum', this)">Belum Daftar</button>
+          <button class="filter-btn" data-filter="terdaftar" onclick="ubahFilter('terdaftar', this)">Terdaftar</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="tableContainer">
+        <!-- Diisi otomatis oleh JavaScript -->
+      </div>
+    </main>
+  </div>
+
+  <!-- POP-UP FLOATING REAL-TIME (TANPA LATAR BELAKANG GELAP) -->
+  <div id="popupContainer" class="popup-container" aria-live="polite">
+    <div class="popup-card">
+      <div class="popup-top">
+        <div class="popup-status-wrap">
+          <div id="popupIcon" class="popup-icon loading"></div>
+          <div>
+            <div id="popupTitle" class="popup-title">Memproses ID Card...</div>
+            <div id="popupSubtitle" class="popup-subtitle">-</div>
+          </div>
+        </div>
+        <div id="popupTimer" class="timer-pill">0.0 dtk</div>
+      </div>
+
+      <div class="steps-list">
+        <div class="step-item" id="stepRow1">
+          <span class="step-dot" id="stepDot1">1</span>
+          <span>Validasi data &amp; siapkan template Slide</span>
+        </div>
+        <div class="step-item" id="stepRow2">
+          <span class="step-dot" id="stepDot2">2</span>
+          <span>Buat QR Code &amp; isi data peserta</span>
+        </div>
+        <div class="step-item" id="stepRow3">
+          <span class="step-dot" id="stepDot3">3</span>
+          <span>Ekspor PDF tajam ke Google Drive</span>
+        </div>
+        <div class="step-item" id="stepRow4">
+          <span class="step-dot" id="stepDot4">4</span>
+          <span>Catat status terdaftar ke Google Sheet</span>
+        </div>
+      </div>
+
+      <div id="popupMessage" class="popup-message info">
+        Menghubungi server Google Apps Script...
+      </div>
+
+      <div id="popupActions" class="popup-actions" style="display: none;"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       URL WEB APP GOOGLE APPS SCRIPT (BACKEND API)
+    ========================================================================= */
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbysQHxkmdtrZtPy_Uiyza8nSJZvKnnRgodTl1ENPhNY7JYIiJT-IogI1SHAFFVaKnHppQ/exec';
+
+    /* =========================================================================
+       STATE APLIKASI
+    ========================================================================= */
+    let allPeserta = [];
+    let currentFilter = 'all';
+    let isProcessing = false;
+
+    let timerInterval = null;
+    let processStartTime = 0;
+
+    const ICONS = {
+      spinner: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>',
+      check: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+      error: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+      smallCheck: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+      smallX: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+    };
+
+    /* =========================================================================
+       INISIALISASI HALAMAN
+    ========================================================================= */
+    document.addEventListener('DOMContentLoaded', function () {
+      muatDataPeserta();
+    });
+
+    async function muatDataPeserta() {
+      const btnRefresh = document.getElementById('btnRefresh');
+      btnRefresh.disabled = true;
+      btnRefresh.classList.add('spinning');
+      renderSkeleton();
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(function () {
+        controller.abort();
+      }, 30000);
+
+      try {
+        const url = GAS_API_URL + '?action=getData&_t=' + Date.now();
+        const response = await fetch(url, {
+          method: 'GET',
+          redirect: 'follow',
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+        const text = await response.text();
+        const res = parseGasJson(text);
+
+        if (!res.success) {
+          throw new Error(res.error || 'Respons server tidak valid saat mengambil data.');
+        }
+
+        allPeserta = res.peserta || [];
+        updateStatistik();
+        renderTabel();
+      } catch (err) {
+        clearTimeout(timeoutId);
+        let pesan = err && err.message ? err.message : 'Gagal terhubung ke server GAS.';
+        if (err && err.name === 'AbortError') {
+          pesan = 'Waktu tunggu koneksi habis (30 detik). Periksa jaringan internet Anda lalu coba lagi.';
+        }
+        renderErrorState(pesan);
+      } finally {
+        btnRefresh.disabled = false;
+        btnRefresh.classList.remove('spinning');
+      }
+    }
+
+    function updateStatistik() {
+      const total = allPeserta.length;
+      const done = allPeserta.filter(function (p) { return p.status === 'terdaftar'; }).length;
+      const pending = total - done;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statDone').textContent = done;
+      document.getElementById('statPending').textContent = pending;
+    }
+
+    function ubahFilter(filterKey, el) {
+      currentFilter = filterKey;
+      document.querySelectorAll('.filter-btn').forEach(function (btn) {
+        btn.classList.remove('active');
+      });
+      el.classList.add('active');
+      renderTabel();
+    }
+
+    /* =========================================================================
+       RENDER TABEL & STATE TAMPILAN
+    ========================================================================= */
+    function renderSkeleton() {
+      let rows = '';
+      for (let i = 0; i < 5; i++) {
+        rows +=
+          '<tr>' +
+          '<td class="col-no"><div class="skeleton-line" style="width:24px;"></div></td>' +
+          '<td><div class="skeleton-line" style="width:110px;"></div></td>' +
+          '<td><div class="skeleton-line" style="width:190px;"></div></td>' +
+          '<td><div class="skeleton-line" style="width:105px;"></div></td>' +
+          '<td><div class="skeleton-line" style="width:130px;"></div></td>' +
+          '</tr>';
+      }
+      document.getElementById('tableContainer').innerHTML =
+        '<table><thead><tr>' +
+        '<th class="col-no">No</th><th>ID Unik</th><th>Nama Peserta</th><th>Status</th><th>Aksi</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table>';
+    }
+
+    function renderErrorState(pesan) {
+      document.getElementById('tableContainer').innerHTML =
+        '<div class="state-box">' +
+        '  <div class="state-icon error">' + ICONS.error + '</div>' +
+        '  <h3>Gagal Memuat Data Peserta</h3>' +
+        '  <p>' + escapeHtml(pesan) + '</p>' +
+        '  <button class="btn-refresh" onclick="muatDataPeserta()">Coba Muat Ulang</button>' +
+        '</div>';
+    }
+
+    function renderTabel() {
+      const keyword = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+      const filtered = allPeserta
+        .map(function (item, idx) {
+          return { item: item, originalIndex: idx };
+        })
+        .filter(function (entry) {
+          const p = entry.item;
+          if (currentFilter !== 'all' && p.status !== currentFilter) return false;
+          if (!keyword) return true;
+          return (
+            String(p.nama).toLowerCase().indexOf(keyword) !== -1 ||
+            String(p.id).toLowerCase().indexOf(keyword) !== -1
+          );
+        });
+
+      if (filtered.length === 0) {
+        document.getElementById('tableContainer').innerHTML =
+          '<div class="state-box">' +
+          '  <div class="state-icon">' +
+          '    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+          '  </div>' +
+          '  <h3>Data Tidak Ditemukan</h3>' +
+          '  <p>Tidak ada peserta yang cocok dengan pencarian atau filter saat ini.</p>' +
+          '</div>';
+        return;
+      }
+
+      let tbodyHtml = '';
+      for (let i = 0; i < filtered.length; i++) {
+        const p = filtered[i].item;
+        const origIdx = filtered[i].originalIndex;
+        const isTerdaftar = p.status === 'terdaftar';
+
+        const statusHtml = isTerdaftar
+          ? '<span class="status-badge terdaftar">' + ICONS.smallCheck + ' Terdaftar</span>' +
+            (p.tanggalDaftar ? '<span class="date-sub">' + escapeHtml(p.tanggalDaftar) + '</span>' : '')
+          : '<span class="status-badge belum">Belum Terdaftar</span>';
+
+        // Jika sudah terdaftar, tombol "Daftarkan ID Card" TIDAK ADA
+        let aksiHtml = '';
+        if (!isTerdaftar) {
+          const disabledAttr = isProcessing ? ' disabled' : '';
+          aksiHtml =
+            '<button class="btn-register" data-idx="' + origIdx + '" onclick="mulaiDaftarkan(' + origIdx + ')"' + disabledAttr + '>' +
+            '  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 12h10"/><path d="M7 16h6"/></svg>' +
+            '  <span>Daftarkan ID Card</span>' +
+            '</button>';
+        } else if (p.fileUrl) {
+          aksiHtml =
+            '<a class="btn-pdf-link" href="' + escapeHtml(p.fileUrl) + '" target="_blank" rel="noopener noreferrer">' +
+            '  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>' +
+            '  <span>Lihat PDF</span>' +
+            '</a>';
+        } else {
+          aksiHtml = '<span style="color:var(--text-muted);font-size:0.8rem;font-weight:600;">Selesai</span>';
+        }
+
+        tbodyHtml +=
+          '<tr>' +
+          '  <td class="col-no">' + (i + 1) + '</td>' +
+          '  <td><span class="id-chip">' + escapeHtml(p.id) + '</span></td>' +
+          '  <td><div class="nama-peserta">' + escapeHtml(p.nama) + '</div></td>' +
+          '  <td>' + statusHtml + '</td>' +
+          '  <td>' + aksiHtml + '</td>' +
+          '</tr>';
+      }
+
+      document.getElementById('tableContainer').innerHTML =
+        '<table><thead><tr>' +
+        '<th class="col-no">No</th><th>ID Unik</th><th>Nama Peserta</th><th>Status</th><th>Aksi</th>' +
+        '</tr></thead><tbody>' + tbodyHtml + '</tbody></table>';
+    }
+
+    /* =========================================================================
+       PROSES PENDAFTARAN 4 TAHAP NYATA VIA FETCH API (TANPA REKAYASA)
+    ========================================================================= */
+    async function mulaiDaftarkan(idx) {
+      if (isProcessing) return;
+      const peserta = allPeserta[idx];
+      if (!peserta || peserta.status === 'terdaftar') return;
+
+      isProcessing = true;
+      toggleAllRegisterButtons(true);
+
+      bukaPopup(peserta.nama, peserta.id);
+      mulaiStopwatch();
+
+      let currentStep = 1;
+      let tempSlideId = '';
+      let createdFileId = '';
+
+      try {
+        // --- TAHAP 1: Validasi & Duplikasi Template Slide ---
+        setStepState(1, 'active', '1/4 • Memvalidasi data & menyiapkan template Slide...');
+        const res1 = await panggilApiGas('step1', {
+          idUnik: peserta.id,
+          namaPeserta: peserta.nama
+        }, 45000);
+        tempSlideId = res1.tempSlideId;
+        setStepState(1, 'done');
+
+        // --- TAHAP 2: Buat QR Code 1000x1000px & Isi Template ---
+        currentStep = 2;
+        setStepState(2, 'active', '2/4 • Membuat QR Code resolusi tinggi & mengisi data...');
+        const qrBase64 = buatQrBase64Tajam(peserta.id);
+        await panggilApiGas('step2', {
+          tempSlideId: tempSlideId,
+          idUnik: peserta.id,
+          namaPeserta: peserta.nama,
+          qrBase64: qrBase64
+        }, 45000);
+        setStepState(2, 'done');
+
+        // --- TAHAP 3: Ekspor PDF Tajam ke Folder Drive ---
+        currentStep = 3;
+        setStepState(3, 'active', '3/4 • Mengonversi ke PDF cetak & menyimpan ke Drive...');
+        const res3 = await panggilApiGas('step3', {
+          tempSlideId: tempSlideId,
+          idUnik: peserta.id,
+          namaPeserta: peserta.nama
+        }, 60000);
+        createdFileId = res3.fileId;
+        tempSlideId = '';
+        setStepState(3, 'done');
+
+        // --- TAHAP 4: Catat Resmi ke Sheet Penampungan ---
+        currentStep = 4;
+        setStepState(4, 'active', '4/4 • Menyimpan catatan terdaftar ke Google Sheet...');
+        const res4 = await panggilApiGas('step4', {
+          idUnik: peserta.id,
+          namaPeserta: peserta.nama,
+          fileId: createdFileId,
+          fileUrl: res3.fileUrl,
+          fileName: res3.fileName
+        }, 45000);
+        setStepState(4, 'done');
+
+        // --- BENAR-BENAR BERHASIL ---
+        hentikanStopwatch();
+        peserta.status = 'terdaftar';
+        peserta.tanggalDaftar = res4.tanggalDaftar || '';
+        peserta.fileUrl = res4.fileUrl || res3.fileUrl || '';
+
+        updateStatistik();
+        renderTabel(); // Tombol langsung hilang otomatis!
+
+        tampilkanHasilPopupSukses(peserta.fileUrl);
+      } catch (err) {
+        // --- BENAR-BENAR GAGAL ---
+        hentikanStopwatch();
+        setStepState(currentStep, 'failed');
+
+        if (tempSlideId || createdFileId) {
+          panggilApiGas('cleanup', { tempSlideId: tempSlideId, fileId: createdFileId }, 15000).catch(function () {});
+        }
+
+        const pesanAsli = err && err.message ? err.message : 'Terjadi kesalahan jaringan atau server.';
+        tampilkanHasilPopupGagal(pesanAsli);
+      } finally {
+        isProcessing = false;
+        toggleAllRegisterButtons(false);
+      }
+    }
+
+    /* =========================================================================
+       FETCH POST ANTI-CORS KE GOOGLE APPS SCRIPT
+    ========================================================================= */
+    async function panggilApiGas(action, payload, timeoutMs) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(function () {
+        controller.abort();
+      }, timeoutMs || 45000);
+
+      try {
+        // Menggunakan text/plain agar bebas preflight CORS OPTIONS di browser
+        const response = await fetch(GAS_API_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(Object.assign({ action: action }, payload || {})),
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+        const text = await response.text();
+        const data = parseGasJson(text);
+
+        if (!data.success) {
+          throw new Error(data.error || 'Server GAS mengembalikan status gagal.');
+        }
+
+        return data;
+      } catch (err) {
+        clearTimeout(timeoutId);
+        if (err && err.name === 'AbortError') {
+          throw new Error('Waktu tunggu koneksi habis (' + Math.round((timeoutMs || 45000) / 1000) + ' detik). Periksa sinyal internet Anda lalu coba lagi.');
+        }
+        throw err;
+      }
+    }
+
+    function parseGasJson(rawText) {
+      const trimmed = String(rawText || '').trim();
+      if (!trimmed) {
+        throw new Error('Respons server GAS kosong.');
+      }
+      if (trimmed.charAt(0) === '<') {
+        throw new Error('Server GAS mengembalikan halaman HTML/Login (bukan JSON). Pastikan di Deploy GAS sudah diatur: "Jalankan sebagai: Saya" dan "Yang memiliki akses: Siapa saja (Anyone)".');
+      }
+      try {
+        return JSON.parse(trimmed);
+      } catch (e) {
+        throw new Error('Format respons server bukan JSON yang valid.');
+      }
+    }
+
+    /* =========================================================================
+       GENERATOR QR CODE 1000x1000 PX DI BROWSER
+    ========================================================================= */
+    function buatQrBase64Tajam(teks) {
+      try {
+        if (typeof qrcode !== 'function') return '';
+
+        const qr = qrcode(0, 'M');
+        qr.addData(String(teks));
+        qr.make();
+
+        const moduleCount = qr.getModuleCount();
+        const size = 1000;
+        const margin = 48;
+        const drawArea = size - margin * 2;
+        const cellSize = drawArea / moduleCount;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.fillStyle = '#000000';
+        for (let r = 0; r < moduleCount; r++) {
+          for (let c = 0; c < moduleCount; c++) {
+            if (qr.isDark(r, c)) {
+              const x = Math.floor(margin + c * cellSize);
+              const y = Math.floor(margin + r * cellSize);
+              const w = Math.ceil(margin + (c + 1) * cellSize) - x;
+              const h = Math.ceil(margin + (r + 1) * cellSize) - y;
+              ctx.fillRect(x, y, w, h);
+            }
+          }
+        }
+
+        return canvas.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    /* =========================================================================
+       KONTROL POP-UP & STOPWATCH NYATA
+    ========================================================================= */
+    function bukaPopup(nama, idUnik) {
+      const container = document.getElementById('popupContainer');
+      const icon = document.getElementById('popupIcon');
+      const title = document.getElementById('popupTitle');
+      const subtitle = document.getElementById('popupSubtitle');
+      const msg = document.getElementById('popupMessage');
+      const actions = document.getElementById('popupActions');
+
+      icon.className = 'popup-icon loading';
+      icon.innerHTML = ICONS.spinner;
+      title.textContent = 'Mendaftarkan ID Card...';
+      subtitle.textContent = nama + ' • ' + idUnik;
+
+      for (let i = 1; i <= 4; i++) {
+        const row = document.getElementById('stepRow' + i);
+        const dot = document.getElementById('stepDot' + i);
+        row.className = 'step-item';
+        dot.innerHTML = String(i);
+      }
+
+      msg.className = 'popup-message info';
+      msg.textContent = 'Memulai proses nyata ke server Google...';
+      actions.style.display = 'none';
+      actions.innerHTML = '';
+
+      document.getElementById('popupTimer').textContent = '0.0 dtk';
+      container.classList.add('show');
+    }
+
+    function setStepState(stepNum, state, messageText) {
+      const row = document.getElementById('stepRow' + stepNum);
+      const dot = document.getElementById('stepDot' + stepNum);
+
+      row.className = 'step-item ' + state;
+      if (state === 'done') {
+        dot.innerHTML = ICONS.smallCheck;
+      } else if (state === 'failed') {
+        dot.innerHTML = ICONS.smallX;
+      } else {
+        dot.innerHTML = String(stepNum);
+      }
+
+      if (messageText) {
+        document.getElementById('popupMessage').textContent = messageText;
+      }
+    }
+
+    function mulaiStopwatch() {
+      hentikanStopwatch();
+      processStartTime = performance.now();
+      let sudahTandaiLambat = false;
+
+      timerInterval = setInterval(function () {
+        const elapsedSec = (performance.now() - processStartTime) / 1000;
+        document.getElementById('popupTimer').textContent = elapsedSec.toFixed(1) + ' dtk';
+
+        if (!sudahTandaiLambat && elapsedSec >= 10.5) {
+          sudahTandaiLambat = true;
+          const msg = document.getElementById('popupMessage');
+          if (msg.classList.contains('info')) {
+            msg.className = 'popup-message slow';
+            msg.textContent += ' (Sinyal terdeteksi agak lambat, sistem tetap menunggu respons asli server...)';
+          }
+        }
+      }, 100);
+    }
+
+    function hentikanStopwatch() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function tampilkanHasilPopupSukses(fileUrl) {
+      const icon = document.getElementById('popupIcon');
+      const title = document.getElementById('popupTitle');
+      const msg = document.getElementById('popupMessage');
+      const actions = document.getElementById('popupActions');
+
+      icon.className = 'popup-icon success';
+      icon.innerHTML = ICONS.check;
+      title.textContent = 'ID Card Berhasil Didaftarkan!';
+
+      msg.className = 'popup-message success';
+      msg.textContent = 'File PDF telah tersimpan di Google Drive dan status peserta sudah tercatat di Sheet.';
+
+      let btnPdf = '';
+      if (fileUrl) {
+        btnPdf = '<a class="btn-popup btn-popup-primary" href="' + escapeHtml(fileUrl) + '" target="_blank" rel="noopener noreferrer">Buka PDF</a>';
+      }
+
+      actions.innerHTML =
+        btnPdf +
+        '<button class="btn-popup btn-popup-secondary" onclick="tutupPopup()">Tutup</button>';
+      actions.style.display = 'flex';
+    }
+
+    function tampilkanHasilPopupGagal(pesanError) {
+      const icon = document.getElementById('popupIcon');
+      const title = document.getElementById('popupTitle');
+      const msg = document.getElementById('popupMessage');
+      const actions = document.getElementById('popupActions');
+
+      icon.className = 'popup-icon error';
+      icon.innerHTML = ICONS.error;
+      title.textContent = 'Pendaftaran Gagal';
+
+      msg.className = 'popup-message error';
+      msg.textContent = pesanError;
+
+      actions.innerHTML =
+        '<button class="btn-popup btn-popup-secondary" onclick="tutupPopup()">Tutup</button>';
+      actions.style.display = 'flex';
+    }
+
+    function tutupPopup() {
+      document.getElementById('popupContainer').classList.remove('show');
+    }
+
+    function toggleAllRegisterButtons(disabled) {
+      document.querySelectorAll('.btn-register').forEach(function (btn) {
+        btn.disabled = disabled;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
