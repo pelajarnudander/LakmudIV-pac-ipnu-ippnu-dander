@@ -10,9 +10,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Generator QR Code Lokal di Browser (1000x1000px Super Tajam) -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-
   <style>
     :root {
       --bg-page: #f4f6fb;
@@ -111,6 +108,35 @@
       font-size: 0.875rem;
       color: var(--text-secondary);
       margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.5);
+      animation: pulse-dot 2s infinite;
     }
 
     .btn-refresh {
@@ -745,6 +771,12 @@
       100% { background-position: -200% 0; }
     }
 
+    @keyframes pulse-dot {
+      0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.55); }
+      70% { box-shadow: 0 0 0 6px rgba(5, 150, 105, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+    }
+
     @media (max-width: 768px) {
       .container { padding: 20px 14px 48px; }
       .stats-grid { grid-template-columns: 1fr; gap: 12px; }
@@ -778,13 +810,19 @@
         </div>
       </div>
 
-      <button id="btnRefresh" class="btn-refresh" onclick="muatDataPeserta()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-          <path d="M21 3v5h-5" />
-        </svg>
-        <span>Segarkan Data</span>
-      </button>
+      <div class="header-actions">
+        <span class="live-badge" title="Otomatis menyesuaikan jika file PDF dihapus di Google Drive">
+          <span class="live-dot"></span>
+          <span id="liveStatusText">Sinkron Realtime</span>
+        </span>
+        <button id="btnRefresh" class="btn-refresh" onclick="muatDataPeserta()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+            <path d="M21 3v5h-5" />
+          </svg>
+          <span>Segarkan Data</span>
+        </button>
+      </div>
     </header>
 
     <!-- KARTU STATISTIK -->
@@ -876,7 +914,7 @@
         </div>
         <div class="step-item" id="stepRow2">
           <span class="step-dot" id="stepDot2">2</span>
-          <span>Buat QR Code &amp; isi data peserta</span>
+          <span>Ambil QR Code dari Drive &amp; isi data</span>
         </div>
         <div class="step-item" id="stepRow3">
           <span class="step-dot" id="stepDot3">3</span>
@@ -901,6 +939,7 @@
        URL WEB APP GOOGLE APPS SCRIPT (BACKEND API)
     ========================================================================= */
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbysQHxkmdtrZtPy_Uiyza8nSJZvKnnRgodTl1ENPhNY7JYIiJT-IogI1SHAFFVaKnHppQ/exec';
+    const REALTIME_INTERVAL_MS = 5000;
 
     /* =========================================================================
        STATE APLIKASI
@@ -908,6 +947,10 @@
     let allPeserta = [];
     let currentFilter = 'all';
     let isProcessing = false;
+    let isSyncing = false;
+    let lastDataSignature = '';
+    let lastSyncedAt = 0;
+    let realtimeTimerId = null;
 
     let timerInterval = null;
     let processStartTime = 0;
@@ -921,11 +964,37 @@
     };
 
     /* =========================================================================
-       INISIALISASI HALAMAN
+       INISIALISASI HALAMAN & EVENT REALTIME
     ========================================================================= */
     document.addEventListener('DOMContentLoaded', function () {
       muatDataPeserta();
     });
+
+    // Saat kembali ke tab browser ini (misalnya habis hapus PDF di Drive), langsung sinkronkan!
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        picuSyncCepat();
+      }
+    });
+
+    window.addEventListener('focus', function () {
+      picuSyncCepat();
+    });
+
+    function picuSyncCepat() {
+      if (isProcessing || isSyncing) return;
+      if (Date.now() - lastSyncedAt < 1500) return;
+      sinkronDataRealtime();
+    }
+
+    function jadwalkanSyncRealtime() {
+      if (realtimeTimerId) {
+        clearTimeout(realtimeTimerId);
+      }
+      realtimeTimerId = setTimeout(function () {
+        sinkronDataRealtime();
+      }, REALTIME_INTERVAL_MS);
+    }
 
     async function muatDataPeserta() {
       const btnRefresh = document.getElementById('btnRefresh');
@@ -955,6 +1024,9 @@
         }
 
         allPeserta = res.peserta || [];
+        lastDataSignature = JSON.stringify(allPeserta);
+        lastSyncedAt = Date.now();
+
         updateStatistik();
         renderTabel();
       } catch (err) {
@@ -967,6 +1039,52 @@
       } finally {
         btnRefresh.disabled = false;
         btnRefresh.classList.remove('spinning');
+        jadwalkanSyncRealtime();
+      }
+    }
+
+    async function sinkronDataRealtime() {
+      if (isProcessing || isSyncing || document.visibilityState === 'hidden') {
+        jadwalkanSyncRealtime();
+        return;
+      }
+
+      isSyncing = true;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(function () {
+        controller.abort();
+      }, 20000);
+
+      try {
+        const url = GAS_API_URL + '?action=getData&_t=' + Date.now();
+        const response = await fetch(url, {
+          method: 'GET',
+          redirect: 'follow',
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+        const text = await response.text();
+        const res = parseGasJson(text);
+
+        if (res.success && !isProcessing) {
+          const newPeserta = res.peserta || [];
+          const newSignature = JSON.stringify(newPeserta);
+          lastSyncedAt = Date.now();
+
+          if (newSignature !== lastDataSignature) {
+            allPeserta = newPeserta;
+            lastDataSignature = newSignature;
+            updateStatistik();
+            renderTabel();
+          }
+        }
+      } catch (e) {
+        clearTimeout(timeoutId);
+        // Diam saat gagal polling latar belakang agar tidak mengganggu pengguna
+      } finally {
+        isSyncing = false;
+        jadwalkanSyncRealtime();
       }
     }
 
@@ -1123,15 +1241,13 @@
         tempSlideId = res1.tempSlideId;
         setStepState(1, 'done');
 
-        // --- TAHAP 2: Buat QR Code 1000x1000px & Isi Template ---
+        // --- TAHAP 2: Ambil QR Code Asli Peserta dari Drive & Isi Template ---
         currentStep = 2;
-        setStepState(2, 'active', '2/4 • Membuat QR Code resolusi tinggi & mengisi data...');
-        const qrBase64 = buatQrBase64Tajam(peserta.id);
+        setStepState(2, 'active', '2/4 • Mengambil QR Code peserta dari Drive & mengisi data...');
         await panggilApiGas('step2', {
           tempSlideId: tempSlideId,
           idUnik: peserta.id,
-          namaPeserta: peserta.nama,
-          qrBase64: qrBase64
+          namaPeserta: peserta.nama
         }, 45000);
         setStepState(2, 'done');
 
@@ -1164,9 +1280,11 @@
         peserta.status = 'terdaftar';
         peserta.tanggalDaftar = res4.tanggalDaftar || '';
         peserta.fileUrl = res4.fileUrl || res3.fileUrl || '';
+        lastDataSignature = JSON.stringify(allPeserta);
+        lastSyncedAt = Date.now();
 
         updateStatistik();
-        renderTabel(); // Tombol langsung hilang otomatis!
+        renderTabel();
 
         tampilkanHasilPopupSukses(peserta.fileUrl);
       } catch (err) {
@@ -1183,6 +1301,7 @@
       } finally {
         isProcessing = false;
         toggleAllRegisterButtons(false);
+        jadwalkanSyncRealtime();
       }
     }
 
@@ -1196,7 +1315,6 @@
       }, timeoutMs || 45000);
 
       try {
-        // Menggunakan text/plain agar bebas preflight CORS OPTIONS di browser
         const response = await fetch(GAS_API_URL, {
           method: 'POST',
           redirect: 'follow',
@@ -1237,50 +1355,6 @@
         return JSON.parse(trimmed);
       } catch (e) {
         throw new Error('Format respons server bukan JSON yang valid.');
-      }
-    }
-
-    /* =========================================================================
-       GENERATOR QR CODE 1000x1000 PX DI BROWSER
-    ========================================================================= */
-    function buatQrBase64Tajam(teks) {
-      try {
-        if (typeof qrcode !== 'function') return '';
-
-        const qr = qrcode(0, 'M');
-        qr.addData(String(teks));
-        qr.make();
-
-        const moduleCount = qr.getModuleCount();
-        const size = 1000;
-        const margin = 48;
-        const drawArea = size - margin * 2;
-        const cellSize = drawArea / moduleCount;
-
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, size, size);
-
-        ctx.fillStyle = '#000000';
-        for (let r = 0; r < moduleCount; r++) {
-          for (let c = 0; c < moduleCount; c++) {
-            if (qr.isDark(r, c)) {
-              const x = Math.floor(margin + c * cellSize);
-              const y = Math.floor(margin + r * cellSize);
-              const w = Math.ceil(margin + (c + 1) * cellSize) - x;
-              const h = Math.ceil(margin + (r + 1) * cellSize) - y;
-              ctx.fillRect(x, y, w, h);
-            }
-          }
-        }
-
-        return canvas.toDataURL('image/png');
-      } catch (e) {
-        return '';
       }
     }
 
