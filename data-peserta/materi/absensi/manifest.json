@@ -1,0 +1,19 @@
+{
+  "name": "LAKMUD IV — Presensi Digital",
+  "short_name": "LAKMUD IV",
+  "description": "Aplikasi Scanner QR Presensi Real-Time LAKMUD IV per Materi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F6FB",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
