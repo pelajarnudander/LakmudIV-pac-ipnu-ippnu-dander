@@ -3,34 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#111827" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="description" content="Aplikasi Presensi QR Real-Time LAKMUD IV" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LAKMUD IV — Scanner Presensi</title>
+  <title>LAKMUD IV — Presensi Digital</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --navy: #111827;
-      --cobalt: #536BFF;
-      --cobalt-hover: #4258E8;
-      --soft-white: #F4F5FA;
-      --slate: #687086;
+      --bg: #F4F6FB;
       --surface: #FFFFFF;
-      --border: #E2E5F0;
-
-      --success-bg: #ECFDF5;
-      --success-border: #A7F3D0;
-      --info-bg: #EEF2FF;
-      --info-border: #C7D2FE;
-      --warning-bg: #FFFBEB;
-      --warning-border: #FDE68A;
-      --danger-bg: #FEF2F2;
-      --danger-border: #FECACA;
+      --surface-soft: #F8FAFC;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --border: rgba(15, 23, 42, 0.08);
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-soft: rgba(79, 70, 229, 0.1);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --warning: #D97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --danger: #E11D48;
+      --danger-soft: rgba(225, 29, 72, 0.12);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --radius-lg: 22px;
+      --radius-md: 14px;
     }
 
     *, *::before, *::after {
@@ -42,110 +50,359 @@
     body {
       min-height: 100vh;
       min-height: 100dvh;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--soft-white);
-      color: var(--navy);
-      padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(79, 70, 229, 0.08), transparent 42%),
+        radial-gradient(circle at 90% 10%, rgba(14, 165, 233, 0.07), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px);
       display: flex;
       justify-content: center;
+      -webkit-font-smoothing: antialiased;
     }
 
     .hidden { display: none !important; }
 
-    .wrap {
+    .app-shell {
       width: 100%;
-      max-width: 440px;
-      padding: 14px 0 24px;
+      max-width: 480px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 16px;
     }
 
-    .btn {
-      width: 100%;
-      min-height: 44px;
-      padding: 10px 16px;
-      border: none;
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand__logo {
+      width: 38px;
+      height: 38px;
       border-radius: 12px;
+      background: linear-gradient(135deg, #0F172A, #312E81);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      box-shadow: 0 6px 16px rgba(49, 46, 129, 0.25);
+    }
+
+    .brand__title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand__sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 99px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 3px var(--success-soft);
+    }
+
+    .status-dot--offline {
+      background: var(--warning);
+      box-shadow: 0 0 0 3px var(--warning-soft);
+    }
+
+    .btn-install {
+      border: none;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 6px 11px;
+      border-radius: 99px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 22px;
+      animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-head {
+      margin-bottom: 18px;
+    }
+
+    .card-head__eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .card-head__title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .card-head__desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field__label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field__hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+    }
+
+    .control {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #E2E8F0;
+      background: var(--surface-soft);
+      color: var(--ink);
       font-family: inherit;
       font-size: 14px;
+      font-weight: 500;
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .control:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+
+    select.control {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' viewBox='0 0 24 24' stroke='%2364748B' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 40px;
+    }
+
+    .setup-footer {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .completeness {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
       font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: #E2E8F0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #0EA5E9);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.15s ease;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.18s ease, background 0.18s ease;
     }
 
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+    .btn:active:not(:disabled) { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .btn--primary { background: var(--cobalt); color: #FFFFFF; }
-    .btn--primary:active:not(:disabled) { background: var(--cobalt-hover); }
-    .btn--success { background: #059669; color: #FFFFFF; }
-    .btn--success:active:not(:disabled) { background: #047857; }
-    .btn--ghost { background: #E5E7EB; color: var(--navy); }
-    .btn--navy { background: var(--navy); color: #FFFFFF; }
-    .btn--sm { width: auto; min-height: 34px; padding: 6px 12px; font-size: 12px; border-radius: 8px; }
-
-    /* Header */
-    .header {
-      background: var(--navy);
+    .btn--primary {
+      background: linear-gradient(135deg, #4F46E5, #3B82F6);
       color: #FFFFFF;
-      border-radius: 16px;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
     }
 
-    .header__title { font-size: 15px; font-weight: 700; }
-    .header__sub { font-size: 12px; color: #A7A9F7; margin-top: 2px; }
+    .btn--success {
+      background: linear-gradient(135deg, #059669, #10B981);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.25);
+    }
 
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .btn--dark {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .btn--ghost {
+      background: #EEF2F6;
+      color: var(--ink);
+    }
+
+    .btn--appear {
+      animation: popAppear 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popAppear {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Active Session Strip */
+    .session-bar {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .session-bar__materi {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .session-bar__meta {
+      font-size: 11.5px;
+      color: #CBD5E1;
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    .btn-edit-session {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-family: inherit;
       font-size: 11px;
-      font-weight: 600;
-      color: #E2E8F0;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 5px 10px;
-      border-radius: 99px;
+      font-weight: 700;
+      cursor: pointer;
       flex-shrink: 0;
     }
 
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #10B981; }
-    .dot--offline { background: #F59E0B; }
-
-    /* Kamera */
-    .cam-card {
+    /* Camera Scanner */
+    .scanner-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: var(--radius-lg);
       overflow: hidden;
+      box-shadow: var(--shadow-md);
     }
 
-    .cam-box {
+    .viewport {
       position: relative;
       width: 100%;
-      min-height: 260px;
-      background: #0B0F19;
+      aspect-ratio: 4 / 3;
+      min-height: 270px;
+      background: #070B14;
       overflow: hidden;
     }
 
-    #reader {
+    #camVideo {
       width: 100%;
-    }
-
-    #reader video,
-    #fallbackVideo {
-      width: 100% !important;
-      height: auto !important;
-      max-height: 360px;
+      height: 100%;
       object-fit: cover;
       display: block;
     }
@@ -153,27 +410,47 @@
     .reticle {
       position: absolute;
       inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      place-items: center;
       pointer-events: none;
-      z-index: 2;
     }
 
-    .reticle__box {
+    .reticle-frame {
+      position: relative;
       width: 62%;
-      max-width: 210px;
+      max-width: 220px;
       aspect-ratio: 1 / 1;
-      border: 2.5px solid var(--cobalt);
-      border-radius: 16px;
-      box-shadow: 0 0 0 9999px rgba(11, 15, 25, 0.36);
+      box-shadow: 0 0 0 9999px rgba(7, 11, 20, 0.42);
+      border-radius: 18px;
+    }
+
+    .reticle-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      border-radius: 18px;
+    }
+
+    .scan-beam {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #60A5FA, #818CF8, transparent);
+      box-shadow: 0 0 12px #60A5FA;
+      animation: beamMove 2.1s ease-in-out infinite;
+    }
+
+    @keyframes beamMove {
+      0%, 100% { top: 12%; opacity: 0.35; }
+      50% { top: 86%; opacity: 1; }
     }
 
     .cam-overlay {
       position: absolute;
       inset: 0;
-      z-index: 4;
-      background: rgba(17, 24, 39, 0.88);
+      background: rgba(15, 23, 42, 0.86);
       color: #FFFFFF;
       display: flex;
       flex-direction: column;
@@ -183,44 +460,41 @@
       padding: 20px;
       gap: 12px;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
+      z-index: 3;
     }
 
-    .spinner {
-      width: 22px;
-      height: 22px;
-      border: 2.5px solid rgba(255, 255, 255, 0.25);
-      border-top-color: var(--cobalt);
-      border-radius: 50%;
-      animation: spin 550ms linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .cam-foot {
-      background: var(--navy);
+    .cam-controls {
+      background: #0F172A;
       color: #CBD5E1;
-      padding: 9px 12px;
-      font-size: 12px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .cam-tools {
+    .engine-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #93C5FD;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-row {
       display: flex;
       gap: 6px;
-      flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
-    .tool-btn {
-      background: rgba(255, 255, 255, 0.12);
+    .tool-chip {
+      background: rgba(255, 255, 255, 0.1);
       color: #FFFFFF;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 6px 10px;
       font-family: inherit;
       font-size: 11px;
@@ -228,192 +502,537 @@
       cursor: pointer;
     }
 
-    .tool-btn--on {
-      background: var(--cobalt);
+    .tool-chip--active {
+      background: var(--primary);
     }
 
-    /* Hasil Scan */
-    .result-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      overflow: hidden;
-    }
-
-    .result-card--ready { border-color: var(--info-border); }
-    .result-card--success { border-color: var(--success-border); }
-    .result-card--already { border-color: var(--warning-border); }
-    .result-card--error { border-color: var(--danger-border); }
-
-    .result-top {
-      padding: 11px 16px;
+    .zoom-bar {
+      background: #1E293B;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 700;
+      gap: 10px;
+      color: #CBD5E1;
+      font-size: 11px;
+      font-weight: 600;
     }
 
-    .result-top--ready { background: var(--info-bg); color: #3730A3; }
-    .result-top--success { background: var(--success-bg); color: #065F46; }
-    .result-top--already { background: var(--warning-bg); color: #92400E; }
-    .result-top--error { background: var(--danger-bg); color: #991B1B; }
+    .zoom-bar input[type="range"] {
+      flex: 1;
+      accent-color: #6366F1;
+    }
 
-    .result-time {
+    /* Manual Input */
+    .manual-row {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      background: var(--surface-soft);
+      border-top: 1px solid var(--border);
+    }
+
+    .manual-row .control {
+      height: 42px;
+      background: #FFFFFF;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 13px;
     }
 
-    .result-body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .manual-row .btn {
+      width: auto;
+      min-height: 42px;
+      padding: 0 18px;
     }
 
-    .person {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    /* Floating Popup TANPA latar belakang / backdrop */
+    .float-popup {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 18px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px) scale(0.95);
+      z-index: 60;
+      width: calc(100% - 32px);
+      max-width: 420px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .avatar {
-      width: 54px;
-      height: 54px;
-      border-radius: 12px;
-      background: var(--navy);
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .float-popup--show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .float-popup__body {
+      padding: 13px 18px;
+      border-radius: 16px;
+      font-size: 13.5px;
       font-weight: 700;
-      font-size: 16px;
-      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .float-popup--ok .float-popup__body {
+      background: rgba(236, 253, 245, 0.94);
+      color: #065F46;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .float-popup--warn .float-popup__body {
+      background: rgba(255, 251, 235, 0.94);
+      color: #92400E;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .float-popup--err .float-popup__body {
+      background: rgba(254, 242, 242, 0.94);
+      color: #991B1B;
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .float-popup--info .float-popup__body {
+      background: rgba(238, 242, 255, 0.94);
+      color: #3730A3;
+      border-color: rgba(99, 102, 241, 0.35);
+    }
+
+    .popup-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
       flex-shrink: 0;
     }
 
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .person__name { font-size: 16px; font-weight: 700; color: var(--navy); }
-    .person__id { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: var(--cobalt); margin-top: 2px; }
-    .person__del { font-size: 13px; color: var(--slate); margin-top: 2px; }
-    .result-msg { font-size: 12px; color: var(--slate); line-height: 1.45; word-break: break-word; }
-
-    .action-row {
+    .popup-text {
       display: flex;
-      gap: 8px;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
     }
 
-    .action-row .btn--ghost {
-      width: auto;
-      min-width: 88px;
+    .popup-sub {
+      font-size: 11.5px;
+      font-weight: 500;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Input Manual Cadangan */
-    .manual-form {
-      display: flex;
-      gap: 8px;
+    /* Queue Card */
+    .queue-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .input {
-      flex: 1;
-      min-width: 0;
-      height: 42px;
-      padding: 0 12px;
-      border: 1px solid #CBD1E3;
-      border-radius: 10px;
-      background: var(--soft-white);
-      color: var(--navy);
+    .queue-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .queue-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .queue-count {
       font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .queue-empty {
+      padding: 22px 12px;
+      text-align: center;
       font-size: 13px;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      border: 1px dashed #CBD5E1;
     }
 
-    .input:focus {
-      outline: none;
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      animation: fadeUp 0.22s ease;
+    }
+
+    .queue-item__name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .queue-item__meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .btn-remove {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(225, 29, 72, 0.08);
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Loading Minimal Modern (tanpa banyak bentuk & tanpa latar belakang ramai) */
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(244, 246, 251, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .loading-minimal {
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .orbital-ring {
+      width: 68px;
+      height: 68px;
+      animation: rotateLinear 1.15s linear infinite;
+    }
+
+    @keyframes rotateLinear {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .loading-sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+      min-height: 38px;
+    }
+
+    .loading-timer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .loading-error-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    /* Halaman Baru Selesai (Refresh di tengah) */
+    .done-screen {
+      min-height: calc(100dvh - 110px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 0;
+    }
+
+    .done-card {
+      width: 100%;
       background: var(--surface);
-      border-color: var(--cobalt);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      box-shadow: var(--shadow-md);
+      padding: 36px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .manual-form .btn {
-      width: auto;
-      min-height: 42px;
-      padding: 0 16px;
+    .done-check {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--success-soft);
+      color: var(--success);
+      display: grid;
+      place-items: center;
+    }
+
+    .done-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .done-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 340px;
+    }
+
+    .done-summary {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--ink);
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .btn-refresh-center {
+      max-width: 240px;
+      margin-top: 6px;
     }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <header class="header">
-      <div>
-        <div class="header__title">LAKMUD IV</div>
-        <div id="sessionLabel" class="header__sub">Scan QR Peserta</div>
+  <main class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand__logo">LK4</div>
+        <div>
+          <div class="brand__title">LAKMUD IV</div>
+          <div class="brand__sub">Presensi Digital Real-Time</div>
+        </div>
       </div>
-      <div class="status-badge">
-        <span id="netDot" class="dot"></span>
-        <span id="netText">Online</span>
+      <div class="topbar-actions">
+        <button id="btnInstallApp" class="btn-install hidden" type="button">+ Install App</button>
+        <div class="pill-status">
+          <span id="netDot" class="status-dot"></span>
+          <span id="netText">Online</span>
+        </div>
       </div>
     </header>
 
-    <section class="cam-card">
-      <div class="cam-box">
-        <div id="reader"></div>
-        <video id="fallbackVideo" class="hidden" playsinline muted autoplay></video>
-        <div class="reticle"><div class="reticle__box"></div></div>
+    <!-- VIEW 1: PENGISIAN DATA SESI & MATERI -->
+    <section id="viewSetup" class="card">
+      <div class="card-head">
+        <div class="card-head__eyebrow">Langkah 1 • Konfigurasi Materi</div>
+        <h1 class="card-head__title">Data Sesi Absensi</h1>
+        <p class="card-head__desc">Lengkapi seluruh data sesi materi di bawah ini. Setiap materi akan tersimpan pada lembar absensi masing-masing.</p>
+      </div>
 
-        <div id="camOverlay" class="cam-overlay">
-          <div id="camSpinner" class="spinner"></div>
-          <span id="camMsg">Menyiapkan kamera & pembaca QR...</span>
-          <button id="btnEnableCam" class="btn btn--primary btn--sm hidden" type="button">
-            Aktifkan Kamera
+      <form id="setupForm" class="form-grid" novalidate>
+        <div class="field">
+          <label class="field__label" for="inpMateri">Materi</label>
+          <select id="inpMateri" class="control" required>
+            <option value="">— Pilih Materi LAKMUD IV —</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="inpPemateri">Pemateri</label>
+          <input id="inpPemateri" class="control" type="text" placeholder="Nama lengkap pemateri" required />
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="inpWaktu">
+            <span>Waktu Materi</span>
+            <button id="btnNowTime" class="field__hint" type="button">Gunakan Waktu Sekarang</button>
+          </label>
+          <input id="inpWaktu" class="control" type="text" placeholder="Contoh: 08:00 - 09:30 WIB" required />
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="inpModerator">Moderator</label>
+          <input id="inpModerator" class="control" type="text" placeholder="Nama moderator" required />
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="inpInspel">Inspel</label>
+          <input id="inpInspel" class="control" type="text" placeholder="Nama inspel" required />
+        </div>
+
+        <div class="setup-footer">
+          <div class="completeness">
+            <span id="completenessText">0 / 5 data terisi</span>
+            <span id="completenessHint">Lengkapi semua data</span>
+          </div>
+          <div class="progress-track">
+            <div id="completenessBar" class="progress-fill"></div>
+          </div>
+
+          <button id="btnStartAbsen" class="btn btn--primary hidden" type="submit">
+            Absen Sekarang
           </button>
         </div>
-      </div>
-      <div class="cam-foot">
-        <span id="camStatusText">Arahkan QR (kartu / layar HP)</span>
-        <div class="cam-tools">
-          <button id="btnTorch" class="tool-btn hidden" type="button">Senter</button>
-          <button id="btnPickImage" class="tool-btn" type="button">Scan Gambar</button>
-        </div>
-      </div>
-      <input id="fileInput" type="file" accept="image/*" class="hidden" />
+      </form>
     </section>
 
-    <section id="resultCard" class="result-card hidden" aria-live="polite">
-      <div id="resultTop" class="result-top result-top--ready">
-        <span id="resultTitle">QR TERDETEKSI</span>
-        <span id="resultTime" class="result-time">--:--</span>
+    <!-- VIEW 2: SCAN QR & KOLEKSI PESERTA -->
+    <section id="viewScanner" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="session-bar">
+        <div>
+          <div id="activeMateri" class="session-bar__materi">-</div>
+          <div id="activeMeta" class="session-bar__meta">-</div>
+        </div>
+        <button id="btnBackSetup" class="btn-edit-session" type="button">Ubah</button>
       </div>
-      <div class="result-body">
-        <div id="personBox" class="person">
-          <div id="avatarBox" class="avatar"><span id="avatarText">--</span></div>
-          <div>
-            <div id="pName" class="person__name">-</div>
-            <div id="pId" class="person__id">-</div>
-            <div id="pDel" class="person__del">-</div>
+
+      <div class="scanner-card">
+        <div class="viewport">
+          <video id="camVideo" playsinline muted autoplay></video>
+          <div class="reticle">
+            <div class="reticle-frame">
+              <div class="scan-beam"></div>
+            </div>
+          </div>
+          <div id="camOverlay" class="cam-overlay">
+            <span id="camMsg">Mengaktifkan kamera scanner...</span>
+            <button id="btnRetryCam" class="btn btn--primary hidden" style="width:auto;padding:0 18px;min-height:40px;" type="button">Aktifkan Kamera</button>
           </div>
         </div>
-        <p id="resultMsg" class="result-msg"></p>
-        <div id="actionRow" class="action-row hidden">
-          <button id="btnSendData" class="btn btn--success" type="button">Kirim Data</button>
-          <button id="btnCancel" class="btn btn--ghost" type="button">Batal</button>
+
+        <div id="zoomBar" class="zoom-bar hidden">
+          <span>Zoom</span>
+          <input id="zoomRange" type="range" min="1" max="4" step="0.1" value="1" />
+          <span id="zoomVal">1.0x</span>
         </div>
+
+        <div class="cam-controls">
+          <div class="engine-badge">
+            <span id="engineLabel">Engine: Menyiapkan...</span>
+          </div>
+          <div class="tool-row">
+            <button id="btnTorch" class="tool-chip hidden" type="button">Senter</button>
+            <button id="btnSwitchCam" class="tool-chip hidden" type="button">Ganti Kamera</button>
+            <button id="btnPickImage" class="tool-chip" type="button">Scan Gambar</button>
+          </div>
+        </div>
+
+        <form id="manualForm" class="manual-row" novalidate>
+          <input id="manualInput" class="control" type="text" autocomplete="off" placeholder="Input Id Unik / NIK manual..." required />
+          <button class="btn btn--dark" type="submit">Tambah</button>
+        </form>
+        <input id="fileInput" type="file" accept="image/*" class="hidden" />
+      </div>
+
+      <!-- Kumpulan Peserta Berhasil Scan -->
+      <div class="queue-card">
+        <div class="queue-head">
+          <span class="queue-title">Peserta Terkumpul</span>
+          <span id="queueCount" class="queue-count">0 Peserta</span>
+        </div>
+
+        <div id="queueEmpty" class="queue-empty">
+          Belum ada peserta dipindai. Arahkan kamera ke QR peserta untuk mulai mengumpulkan absen.
+        </div>
+
+        <div id="queueList" class="queue-list hidden"></div>
+
+        <button id="btnSubmitBatch" class="btn btn--success" type="button" disabled>
+          Kirimkan Absen
+        </button>
       </div>
     </section>
 
-    <form id="manualForm" class="manual-form" novalidate>
-      <input id="manualInput" class="input" type="text" autocomplete="off" autocapitalize="characters" placeholder="ID Peserta (jika QR rusak)" required />
-      <button class="btn btn--navy" type="submit">Cek</button>
-    </form>
+    <!-- VIEW 3: HALAMAN BARU SETELAH BERHASIL TERKIRIM -->
+    <section id="viewSuccess" class="done-screen hidden">
+      <div class="done-card">
+        <div class="done-check">
+          <svg width="30" height="30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h2 class="done-title">Absensi Tersimpan</h2>
+        <p class="done-desc">Seluruh data absensi telah tercatat secara nyata di Google Sheet materi terkait.</p>
+        <div id="doneSummary" class="done-summary"></div>
+        <button id="btnRefreshApp" class="btn btn--primary btn-refresh-center" type="button">
+          Refresh &amp; Sesi Baru
+        </button>
+      </div>
+    </section>
   </main>
+
+  <!-- Floating Popup Hasil Scan (TANPA latar belakang gelap) -->
+  <div id="floatPopup" class="float-popup" role="status" aria-live="polite">
+    <div class="float-popup__body">
+      <span class="popup-dot"></span>
+      <div class="popup-text">
+        <span id="popupTitle">Berhasil</span>
+        <span id="popupSub" class="popup-sub"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Animasi Loading Minimal Pengiriman (min. 10 detik & sesuai jaringan) -->
+  <div id="loadingScreen" class="loading-screen hidden" role="dialog" aria-modal="true">
+    <div class="loading-minimal">
+      <svg id="loadingRing" class="orbital-ring" viewBox="0 0 50 50">
+        <circle cx="25" cy="25" r="20" fill="none" stroke="#E2E8F0" stroke-width="4" />
+        <circle cx="25" cy="25" r="20" fill="none" stroke="#4F46E5" stroke-width="4" stroke-linecap="round" stroke-dasharray="85 45" />
+      </svg>
+      <div id="loadingTitle" class="loading-title">Mengirimkan Absensi</div>
+      <div id="loadingSub" class="loading-sub">Menghubungkan ke server Google Sheets...</div>
+      <div class="progress-track" style="max-width:220px;">
+        <div id="loadingBar" class="progress-fill"></div>
+      </div>
+      <div id="loadingTimer" class="loading-timer">0.0s</div>
+
+      <div id="loadingErrorActions" class="loading-error-actions hidden">
+        <button id="btnRetrySend" class="btn btn--primary" type="button">Coba Kirim Lagi</button>
+        <button id="btnBackToQueue" class="btn btn--ghost" type="button">Kembali ke Daftar</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     (() => {
@@ -421,175 +1040,208 @@
 
       const CONFIG = {
         API_URL: 'https://script.google.com/macros/s/AKfycbwgDPtaluTWLlomiBN9B-XsrUv9772aqyJzl6bDgKOc4xzT1Vu6EV4OmvSgYWrlNKi4-w/exec',
-        TIMEOUT_MS: 22000,
-        MAX_RETRIES: 4,
-        AUTO_FAIL_RESUME_MS: 1600,
-        AUTO_ALREADY_RESUME_MS: 2300,
-        AUTO_SUCCESS_RESUME_MS: 1500,
-        COOLDOWN_MS: 2400,
-        HTML5_QR_CDNS: [
-          'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.9/html5-qrcode.min.js',
-          'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js'
-        ],
+        TIMEOUT_MS: 25000,
+        MIN_SEND_ANIM_MS: 10000,
+        TOKEN_COOLDOWN_MS: 2600,
+        STORAGE_DRAFT_KEY: 'lakmud4_draft_v1',
         JSQR_CDNS: [
           'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js',
           'https://unpkg.com/jsqr@1.4.0/dist/jsQR.min.js'
+        ],
+        MATERI_LIST: [
+          'Ke Aswajaan II',
+          'Ke NU-an II',
+          'Ke IPNU IPPNU-an II',
+          'Ke Indonesiaan II',
+          'Ke Pemimpinan',
+          'Managemen Organisasi',
+          'Personal Branding dan Publicspeaking',
+          'Komunikasi dan Kerjasama Tim',
+          'Scientific Problem Solving (SPS)',
+          'Teknik Diskusi dan Persidangan',
+          'Managemen Konflik',
+          'Networking dan Lobying',
+          'Teknik pembuatan Proposal dan Fundraising',
+          'Study gender II',
+          'Studi Problematika Pendidikan Indonesia',
+          'Analisis & Opini Media'
         ]
       };
 
-      const RETRYABLE = new Set(['SERVER_BUSY', 'LOCK_TIMEOUT', 'RATE_LIMITED', 'TEMPORARY_UNAVAILABLE']);
-
       const state = {
-        mode: 'scanning', // 'scanning' | 'checking' | 'preview' | 'sending' | 'done'
-        lastToken: '',
-        cooldownUntil: 0,
-        nextTimer: null,
-        pendingScan: null,
+        session: null, // { materi, pemateri, waktu_materi, moderator, inspel }
+        queue: [],     // array peserta siap kirim
+        inFlightTokens: new Set(),
+        cooldownMap: new Map(),
+        popupTimer: null,
+        deferredPrompt: null,
         audioCtx: null,
-        libsLoaded: false,
-        camTransition: Promise.resolve(),
         cam: {
-          html5: null,
+          stream: null,
           active: false,
-          torchOn: false,
-          fallbackStream: null,
+          facingMode: 'environment',
+          devices: [],
+          deviceIdx: 0,
           raf: null,
-          lastJsQrAt: 0,
-          fullFrameTick: false,
+          lastScanAt: 0,
+          passFlip: false,
+          detector: null,
+          torchOn: false,
           canvas: null,
           ctx: null
         }
       };
 
       const $ = (id) => document.getElementById(id);
-
       const els = {
-        sessionLabel: $('sessionLabel'),
+        btnInstallApp: $('btnInstallApp'),
         netDot: $('netDot'),
         netText: $('netText'),
-        reader: $('reader'),
-        fallbackVideo: $('fallbackVideo'),
+        viewSetup: $('viewSetup'),
+        viewScanner: $('viewScanner'),
+        viewSuccess: $('viewSuccess'),
+        setupForm: $('setupForm'),
+        inpMateri: $('inpMateri'),
+        inpPemateri: $('inpPemateri'),
+        inpWaktu: $('inpWaktu'),
+        inpModerator: $('inpModerator'),
+        inpInspel: $('inpInspel'),
+        btnNowTime: $('btnNowTime'),
+        completenessText: $('completenessText'),
+        completenessHint: $('completenessHint'),
+        completenessBar: $('completenessBar'),
+        btnStartAbsen: $('btnStartAbsen'),
+        activeMateri: $('activeMateri'),
+        activeMeta: $('activeMeta'),
+        btnBackSetup: $('btnBackSetup'),
+        camVideo: $('camVideo'),
         camOverlay: $('camOverlay'),
-        camSpinner: $('camSpinner'),
         camMsg: $('camMsg'),
-        btnEnableCam: $('btnEnableCam'),
-        camStatusText: $('camStatusText'),
+        btnRetryCam: $('btnRetryCam'),
+        zoomBar: $('zoomBar'),
+        zoomRange: $('zoomRange'),
+        zoomVal: $('zoomVal'),
+        engineLabel: $('engineLabel'),
         btnTorch: $('btnTorch'),
+        btnSwitchCam: $('btnSwitchCam'),
         btnPickImage: $('btnPickImage'),
         fileInput: $('fileInput'),
-        resultCard: $('resultCard'),
-        resultTop: $('resultTop'),
-        resultTitle: $('resultTitle'),
-        resultTime: $('resultTime'),
-        personBox: $('personBox'),
-        avatarBox: $('avatarBox'),
-        avatarText: $('avatarText'),
-        pName: $('pName'),
-        pId: $('pId'),
-        pDel: $('pDel'),
-        resultMsg: $('resultMsg'),
-        actionRow: $('actionRow'),
-        btnSendData: $('btnSendData'),
-        btnCancel: $('btnCancel'),
         manualForm: $('manualForm'),
-        manualInput: $('manualInput')
+        manualInput: $('manualInput'),
+        queueCount: $('queueCount'),
+        queueEmpty: $('queueEmpty'),
+        queueList: $('queueList'),
+        btnSubmitBatch: $('btnSubmitBatch'),
+        floatPopup: $('floatPopup'),
+        popupTitle: $('popupTitle'),
+        popupSub: $('popupSub'),
+        loadingScreen: $('loadingScreen'),
+        loadingRing: $('loadingRing'),
+        loadingTitle: $('loadingTitle'),
+        loadingSub: $('loadingSub'),
+        loadingBar: $('loadingBar'),
+        loadingTimer: $('loadingTimer'),
+        loadingErrorActions: $('loadingErrorActions'),
+        btnRetrySend: $('btnRetrySend'),
+        btnBackToQueue: $('btnBackToQueue'),
+        doneSummary: $('doneSummary'),
+        btnRefreshApp: $('btnRefreshApp')
       };
 
-      function isSafeImg(url) {
-        return typeof url === 'string' && (url.startsWith('https://') || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(url));
-      }
-
-      function initials(name) {
-        if (!name) return 'PS';
-        const p = name.trim().split(/\s+/).filter(Boolean);
-        return p.length === 1 ? p[0].slice(0, 2).toUpperCase() : (p[0][0] + p[p.length - 1][0]).toUpperCase();
-      }
+      /* ===========================================================
+       * UTILITAS DASAR & SUARA
+       * =========================================================== */
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
       function uuid() {
         if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
         return 'tx-' + Date.now() + '-' + Math.random().toString(16).slice(2, 10);
       }
 
-      function nowTime() {
+      function nowTimeShort() {
         return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
       }
 
       function beep(ok) {
         try {
-          if (navigator.vibrate) navigator.vibrate(ok ? [50, 30, 50] : 140);
+          if (navigator.vibrate) navigator.vibrate(ok ? [45, 25, 45] : 130);
           const Ctx = window.AudioContext || window.webkitAudioContext;
           if (!Ctx) return;
           if (!state.audioCtx) state.audioCtx = new Ctx();
           if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
-          const now = state.audioCtx.currentTime;
-          const o = state.audioCtx.createOscillator();
-          const g = state.audioCtx.createGain();
-          o.connect(g);
-          g.connect(state.audioCtx.destination);
-          o.type = ok ? 'sine' : 'sawtooth';
-          o.frequency.setValueAtTime(ok ? 960 : 240, now);
-          g.gain.setValueAtTime(0.12, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + (ok ? 0.16 : 0.22));
-          o.start(now);
-          o.stop(now + (ok ? 0.17 : 0.23));
+          const t = state.audioCtx.currentTime;
+          const osc = state.audioCtx.createOscillator();
+          const gain = state.audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(state.audioCtx.destination);
+          osc.type = ok ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(ok ? 940 : 250, t);
+          gain.gain.setValueAtTime(0.11, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          osc.start(t);
+          osc.stop(t + 0.17);
         } catch (_) {}
       }
 
-      function updateNet() {
-        const online = navigator.onLine;
-        els.netDot.classList.toggle('dot--offline', !online);
-        els.netText.textContent = online ? 'Online' : 'Offline';
+      function updateNetworkBadge() {
+        const on = navigator.onLine;
+        els.netDot.classList.toggle('status-dot--offline', !on);
+        els.netText.textContent = on ? 'Online' : 'Offline';
       }
 
-      function setCamOverlay(show, msg = '', spin = false, btn = false) {
-        els.camOverlay.classList.toggle('hidden', !show);
-        els.camMsg.textContent = msg;
-        els.camSpinner.classList.toggle('hidden', !spin);
-        els.btnEnableCam.classList.toggle('hidden', !btn);
+      function showPopup(type, title, sub = '') {
+        clearTimeout(state.popupTimer);
+        els.floatPopup.className = `float-popup float-popup--${type} float-popup--show`;
+        els.popupTitle.textContent = title;
+        els.popupSub.textContent = sub;
+        els.popupSub.classList.toggle('hidden', !sub);
+        state.popupTimer = setTimeout(() => {
+          els.floatPopup.classList.remove('float-popup--show');
+        }, 2500);
       }
 
-      /* =====================================================================
-       * PEMUAT LIBRARY QR CDN (MANDIRI DALAM 1 FILE INDEX.HTML)
-       * ===================================================================== */
-      function loadScriptChain(urls, checkGlobal) {
-        if (checkGlobal()) return Promise.resolve(true);
-        return new Promise((resolve) => {
-          let idx = 0;
-          const tryNext = () => {
-            if (checkGlobal()) return resolve(true);
-            if (idx >= urls.length) return resolve(false);
-            const s = document.createElement('script');
-            s.src = urls[idx++];
-            s.async = true;
-            s.onload = () => (checkGlobal() ? resolve(true) : tryNext());
-            s.onerror = () => { s.remove(); tryNext(); };
-            document.head.appendChild(s);
-          };
-          tryNext();
-        });
+      function saveDraft() {
+        try {
+          localStorage.setItem(CONFIG.STORAGE_DRAFT_KEY, JSON.stringify({
+            session: state.session,
+            queue: state.queue
+          }));
+        } catch (_) {}
       }
 
-      async function ensureLibraries() {
-        if (state.libsLoaded) return;
-        await Promise.all([
-          loadScriptChain(CONFIG.HTML5_QR_CDNS, () => typeof window.Html5Qrcode !== 'undefined'),
-          loadScriptChain(CONFIG.JSQR_CDNS, () => typeof window.jsQR !== 'undefined')
-        ]);
-        state.libsLoaded = true;
+      function clearDraft() {
+        try {
+          localStorage.removeItem(CONFIG.STORAGE_DRAFT_KEY);
+        } catch (_) {}
       }
 
-      /* =====================================================================
-       * API GOOGLE APPS SCRIPT
-       * ===================================================================== */
-      async function apiCall(action, payload = {}, retries = 0, onRetry = null) {
-        if (!navigator.onLine) throw new Error('Tidak ada koneksi internet.');
+      function loadDraft() {
+        try {
+          const raw = localStorage.getItem(CONFIG.STORAGE_DRAFT_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      /* ===========================================================
+       * API CALL REAL-TIME KE GOOGLE APPS SCRIPT
+       * =========================================================== */
+      async function apiCall(action, payload = {}, retries = 1) {
+        if (!navigator.onLine) {
+          throw new Error('Perangkat sedang offline. Periksa koneksi internet.');
+        }
 
         let lastErr = null;
         for (let i = 0; i <= retries; i++) {
-          if (i > 0) {
-            if (onRetry) onRetry(i, retries);
-            await new Promise((r) => setTimeout(r, Math.min(400 * Math.pow(2, i - 1), 2000) + Math.random() * 400));
-          }
+          if (i > 0) await wait(500 * i);
 
           const ctrl = new AbortController();
           const timer = setTimeout(() => ctrl.abort(), CONFIG.TIMEOUT_MS);
@@ -604,8 +1256,8 @@
             });
             clearTimeout(timer);
 
-            if (res.status === 429 || res.status >= 500) {
-              throw Object.assign(new Error('Server sedang sibuk.'), { retryable: true });
+            if (!res.ok && (res.status === 429 || res.status >= 500)) {
+              throw new Error(`Server sibuk (HTTP ${res.status})`);
             }
 
             const raw = await res.text();
@@ -613,577 +1265,673 @@
             try {
               json = JSON.parse(raw);
             } catch (_) {
-              throw Object.assign(new Error('Respons server tidak valid.'), { retryable: !raw.trim().startsWith('<') });
+              throw new Error('Respons server tidak valid. Pastikan Apps Script sudah dideploy versi terbaru.');
             }
 
             if (!json || json.ok !== true) {
-              const code = json?.error_code || 'API_ERROR';
-              const err = new Error(json?.message || 'Gagal memproses data.');
-              err.code = code;
+              const err = new Error(json?.message || 'Gagal memproses permintaan.');
+              err.code = json?.error_code || 'API_ERROR';
               err.data = json?.data || null;
-              err.retryable = RETRYABLE.has(code);
               throw err;
             }
             return json.data;
           } catch (err) {
             clearTimeout(timer);
             lastErr = err.name === 'AbortError'
-              ? Object.assign(new Error('Waktu tunggu habis.'), { retryable: true })
-              : (err instanceof TypeError ? Object.assign(new Error('Gagal terhubung ke server.'), { retryable: true }) : err);
-
-            if (!lastErr.retryable || i === retries) throw lastErr;
+              ? new Error('Waktu tunggu server habis.')
+              : err;
+            const retryable = !lastErr.code || ['SERVER_BUSY', 'LOCK_TIMEOUT'].includes(lastErr.code);
+            if (!retryable || i === retries) throw lastErr;
           }
         }
         throw lastErr;
       }
 
-      /* =====================================================================
-       * KAMERA & DUAL-ENGINE DECODER (HTML5-QRCODE + JSQR)
-       * ===================================================================== */
-      function getActiveVideoEl() {
-        if (!els.fallbackVideo.classList.contains('hidden')) return els.fallbackVideo;
-        return els.reader.querySelector('video');
+      /* ===========================================================
+       * VIEW 1: SETUP DATA SESI
+       * =========================================================== */
+      function populateMateri() {
+        CONFIG.MATERI_LIST.forEach((m, idx) => {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = `${idx + 1}. ${m}`;
+          els.inpMateri.appendChild(opt);
+        });
       }
 
-      function setupTrackFeatures() {
-        const video = getActiveVideoEl();
-        const stream = video && video.srcObject;
-        const track = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
-        if (!track) return;
+      function checkSetupCompleteness() {
+        const fields = [
+          els.inpMateri.value.trim(),
+          els.inpPemateri.value.trim(),
+          els.inpWaktu.value.trim(),
+          els.inpModerator.value.trim(),
+          els.inpInspel.value.trim()
+        ];
+        const filled = fields.filter(Boolean).length;
+        const pct = Math.round((filled / 5) * 100);
 
-        try {
-          if (track.getCapabilities && track.applyConstraints) {
-            const caps = track.getCapabilities();
-            if (caps.focusMode && caps.focusMode.includes('continuous')) {
-              track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
-            }
-            els.btnTorch.classList.toggle('hidden', !caps.torch);
-            state.cam.torchOn = false;
-            els.btnTorch.classList.remove('tool-btn--on');
-            els.btnTorch.textContent = 'Senter';
-          }
-        } catch (_) {}
+        els.completenessText.textContent = `${filled} / 5 data terisi`;
+        els.completenessBar.style.width = `${pct}%`;
+
+        const ready = filled === 5;
+        els.completenessHint.textContent = ready ? 'Siap untuk absen' : 'Lengkapi semua data';
+        if (ready && els.btnStartAbsen.classList.contains('hidden')) {
+          els.btnStartAbsen.classList.remove('hidden');
+          els.btnStartAbsen.classList.add('btn--appear');
+        } else if (!ready) {
+          els.btnStartAbsen.classList.add('hidden');
+        }
       }
 
-      async function toggleTorch() {
-        const video = getActiveVideoEl();
-        const stream = video && video.srcObject;
-        const track = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
-        if (!track || !track.applyConstraints) return;
+      function enterScannerView(sessionData) {
+        state.session = sessionData;
+        els.activeMateri.textContent = sessionData.materi;
+        els.activeMeta.textContent =
+          `Pemateri: ${sessionData.pemateri} • ${sessionData.waktu_materi} • Mod: ${sessionData.moderator} • Inspel: ${sessionData.inspel}`;
 
-        try {
-          const next = !state.cam.torchOn;
-          await track.applyConstraints({ advanced: [{ torch: next }] });
-          state.cam.torchOn = next;
-          els.btnTorch.classList.toggle('tool-btn--on', next);
-          els.btnTorch.textContent = next ? 'Senter On' : 'Senter';
-        } catch (_) {}
+        els.viewSetup.classList.add('hidden');
+        els.viewSuccess.classList.add('hidden');
+        els.viewScanner.classList.remove('hidden');
+        renderQueue();
+        saveDraft();
+        startCamera();
       }
 
-      function onQrDecoded(rawText) {
-        if (state.mode !== 'scanning') return;
-        const token = String(rawText || '').trim();
-        if (!token) return;
-        const inCooldown = token === state.lastToken && Date.now() < state.cooldownUntil;
-        if (inCooldown) return;
-        verifyQr(token, 'qr');
+      /* ===========================================================
+       * LIBRARY LOADER & MULTI-ENGINE QR SCANNER
+       * =========================================================== */
+      function ensureJsQr() {
+        if (typeof window.jsQR !== 'undefined') return Promise.resolve(true);
+        return new Promise((resolve) => {
+          let idx = 0;
+          const next = () => {
+            if (typeof window.jsQR !== 'undefined') return resolve(true);
+            if (idx >= CONFIG.JSQR_CDNS.length) return resolve(false);
+            const s = document.createElement('script');
+            s.src = CONFIG.JSQR_CDNS[idx++];
+            s.async = true;
+            s.onload = () => (typeof window.jsQR !== 'undefined' ? resolve(true) : next());
+            s.onerror = () => { s.remove(); next(); };
+            document.head.appendChild(s);
+          };
+          next();
+        });
       }
 
-      function startJsQrWatcher() {
-        if (state.cam.raf) cancelAnimationFrame(state.cam.raf);
-        if (!window.jsQR) return;
-
-        const tick = (now) => {
-          if (!state.cam.active) return;
-          state.cam.raf = requestAnimationFrame(tick);
-
-          if (state.mode !== 'scanning' || now - state.cam.lastJsQrAt < 130) return;
-          state.cam.lastJsQrAt = now;
-
-          const v = getActiveVideoEl();
-          if (!v || v.readyState < v.HAVE_ENOUGH_DATA || !v.videoWidth || !v.videoHeight) return;
-
+      async function initBarcodeDetector() {
+        if (state.cam.detector) return state.cam.detector;
+        if ('BarcodeDetector' in window) {
           try {
-            if (!state.cam.canvas) {
-              state.cam.canvas = document.createElement('canvas');
-              state.cam.ctx = state.cam.canvas.getContext('2d', { willReadFrequently: true });
-            }
-
-            const vw = v.videoWidth;
-            const vh = v.videoHeight;
-            state.cam.fullFrameTick = !state.cam.fullFrameTick;
-
-            if (state.cam.fullFrameTick) {
-              // Pass 1: Crop kotak tengah untuk QR kecil/padat
-              const crop = Math.floor(Math.min(vw, vh) * 0.8);
-              const sx = Math.floor((vw - crop) / 2);
-              const sy = Math.floor((vh - crop) / 2);
-              const out = Math.min(crop, 600);
-              state.cam.canvas.width = out;
-              state.cam.canvas.height = out;
-              state.cam.ctx.drawImage(v, sx, sy, crop, crop, 0, 0, out, out);
-              const img = state.cam.ctx.getImageData(0, 0, out, out);
-              const code = window.jsQR(img.data, out, out, { inversionAttempts: 'attemptBoth' });
-              if (code?.data) onQrDecoded(code.data);
-            } else {
-              // Pass 2: Seluruh frame untuk QR besar atau agak pinggir
-              const w = Math.min(vw, 640);
-              const h = Math.floor(vh * (w / vw));
-              state.cam.canvas.width = w;
-              state.cam.canvas.height = h;
-              state.cam.ctx.drawImage(v, 0, 0, w, h);
-              const img = state.cam.ctx.getImageData(0, 0, w, h);
-              const code = window.jsQR(img.data, w, h, { inversionAttempts: 'attemptBoth' });
-              if (code?.data) onQrDecoded(code.data);
+            const formats = await window.BarcodeDetector.getSupportedFormats();
+            if (formats.includes('qr_code')) {
+              state.cam.detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+              return state.cam.detector;
             }
           } catch (_) {}
-        };
-        state.cam.raf = requestAnimationFrame(tick);
+        }
+        return null;
       }
 
-      async function stopCameraInternal() {
+      function stopCamera() {
         state.cam.active = false;
         if (state.cam.raf) {
           cancelAnimationFrame(state.cam.raf);
           state.cam.raf = null;
         }
+        if (state.cam.stream) {
+          state.cam.stream.getTracks().forEach((t) => t.stop());
+          state.cam.stream = null;
+        }
+        els.camVideo.srcObject = null;
         els.btnTorch.classList.add('hidden');
-
-        if (state.cam.html5) {
-          try {
-            const st = state.cam.html5.getState();
-            if (st === 2 || st === 3) {
-              await state.cam.html5.stop();
-            }
-          } catch (_) {}
-        }
-
-        if (state.cam.fallbackStream) {
-          state.cam.fallbackStream.getTracks().forEach((t) => t.stop());
-          state.cam.fallbackStream = null;
-        }
-        els.fallbackVideo.srcObject = null;
-        els.fallbackVideo.classList.add('hidden');
+        els.zoomBar.classList.add('hidden');
       }
 
-      async function startCameraInternal() {
-        await stopCameraInternal();
-        setCamOverlay(true, 'Mengaktifkan kamera...', true, false);
-        els.camStatusText.textContent = 'Menyiapkan kamera...';
+      function setupCameraCapabilities() {
+        const track = state.cam.stream?.getVideoTracks?.()[0];
+        if (!track || !track.getCapabilities) return;
 
         try {
-          await ensureLibraries();
+          const caps = track.getCapabilities();
+          if (caps.focusMode && caps.focusMode.includes('continuous')) {
+            track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+          }
+          state.cam.torchOn = false;
+          els.btnTorch.classList.toggle('hidden', !caps.torch);
+          els.btnTorch.classList.remove('tool-chip--active');
+          els.btnTorch.textContent = 'Senter';
 
-          if (!window.Html5Qrcode && !window.jsQR) {
-            throw new Error('Library QR gagal dimuat dari internet.');
+          if (caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number') {
+            els.zoomRange.min = caps.zoom.min;
+            els.zoomRange.max = Math.min(caps.zoom.max, 5);
+            els.zoomRange.step = caps.zoom.step || 0.1;
+            els.zoomRange.value = caps.zoom.min;
+            els.zoomVal.textContent = `${Number(caps.zoom.min).toFixed(1)}x`;
+            els.zoomBar.classList.remove('hidden');
+          } else {
+            els.zoomBar.classList.add('hidden');
+          }
+        } catch (_) {}
+      }
+
+      async function startCamera(deviceId = null) {
+        stopCamera();
+        els.camOverlay.classList.remove('hidden');
+        els.camMsg.textContent = 'Mengaktifkan kamera scanner...';
+        els.btnRetryCam.classList.add('hidden');
+
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('Browser tidak mendukung akses kamera.');
           }
 
-          if (window.Html5Qrcode) {
-            els.reader.classList.remove('hidden');
-            els.fallbackVideo.classList.add('hidden');
+          await Promise.all([initBarcodeDetector(), ensureJsQr()]);
 
-            if (!state.cam.html5) {
-              state.cam.html5 = new window.Html5Qrcode('reader', {
-                formatsToSupport: [window.Html5QrcodeSupportedFormats.QR_CODE],
-                experimentalFeatures: { useBarCodeDetectorIfSupported: false },
-                verbose: false
-              });
-            }
+          const videoConstraint = deviceId
+            ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+            : { facingMode: { ideal: state.cam.facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } };
 
-            const scanCfg = { fps: 12, disableFlip: false };
-            let started = false;
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: videoConstraint });
+          state.cam.stream = stream;
+          els.camVideo.srcObject = stream;
+          await els.camVideo.play();
 
+          const allDevices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+          state.cam.devices = allDevices.filter((d) => d.kind === 'videoinput');
+          els.btnSwitchCam.classList.toggle('hidden', state.cam.devices.length < 2);
+
+          state.cam.active = true;
+          els.camOverlay.classList.add('hidden');
+          setupCameraCapabilities();
+
+          const hasNative = !!state.cam.detector;
+          const hasJsQr = typeof window.jsQR !== 'undefined';
+          els.engineLabel.textContent = hasNative
+            ? 'Engine: Native AI + jsQR'
+            : (hasJsQr ? 'Engine: Dual-Pass jsQR' : 'Engine: Tidak tersedia');
+
+          startDecodeLoop();
+        } catch (err) {
+          stopCamera();
+          els.camOverlay.classList.remove('hidden');
+          els.camMsg.textContent = 'Kamera belum aktif. Pastikan izin kamera diizinkan (HTTPS).';
+          els.btnRetryCam.classList.remove('hidden');
+          els.engineLabel.textContent = 'Engine: Standby';
+        }
+      }
+
+      function startDecodeLoop() {
+        if (state.cam.raf) cancelAnimationFrame(state.cam.raf);
+
+        const loop = async (now) => {
+          if (!state.cam.active) return;
+          state.cam.raf = requestAnimationFrame(loop);
+
+          if (now - state.cam.lastScanAt < 110) return;
+          state.cam.lastScanAt = now;
+
+          const v = els.camVideo;
+          if (!v || v.readyState < v.HAVE_ENOUGH_DATA || !v.videoWidth || !v.videoHeight) return;
+
+          // 1. Native Hardware BarcodeDetector (cepat & akurat)
+          if (state.cam.detector) {
             try {
-              await state.cam.html5.start(
-                { facingMode: 'environment' },
-                scanCfg,
-                (text) => onQrDecoded(text),
-                () => {}
-              );
-              started = true;
-            } catch (_) {
-              // Fallback: pilih kamera dari daftar perangkat (berguna di laptop / HP tertentu)
-              const cams = await window.Html5Qrcode.getCameras();
-              if (cams && cams.length > 0) {
-                const rear = cams.find((c) => /back|rear|belakang|environment/i.test(c.label));
-                const targetCam = rear || cams[cams.length - 1];
-                await state.cam.html5.start(
-                  targetCam.id,
-                  scanCfg,
-                  (text) => onQrDecoded(text),
-                  () => {}
-                );
-                started = true;
+              const codes = await state.cam.detector.detect(v);
+              if (codes && codes.length > 0 && codes[0].rawValue) {
+                handleDecodedQr(codes[0].rawValue);
+                return;
               }
-            }
-
-            if (started) {
-              state.cam.active = true;
-              setCamOverlay(false);
-              els.camStatusText.textContent = 'Kamera aktif — arahkan QR';
-              setTimeout(setupTrackFeatures, 350);
-              startJsQrWatcher();
-              return;
-            }
+            } catch (_) {}
           }
 
-          // Fallback murni jika html5-qrcode gagal termuat namun jsQR ada
-          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.jsQR) {
-            els.reader.classList.add('hidden');
-            els.fallbackVideo.classList.remove('hidden');
-            const stream = await navigator.mediaDevices.getUserMedia({
-              audio: false,
-              video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
-            });
-            state.cam.fallbackStream = stream;
-            els.fallbackVideo.srcObject = stream;
-            await els.fallbackVideo.play();
-            state.cam.active = true;
-            setCamOverlay(false);
-            els.camStatusText.textContent = 'Kamera aktif — arahkan QR';
-            setTimeout(setupTrackFeatures, 350);
-            startJsQrWatcher();
+          // 2. Fallback Dual-Pass jsQR
+          if (typeof window.jsQR !== 'undefined') {
+            try {
+              if (!state.cam.canvas) {
+                state.cam.canvas = document.createElement('canvas');
+                state.cam.ctx = state.cam.canvas.getContext('2d', { willReadFrequently: true });
+              }
+              const vw = v.videoWidth;
+              const vh = v.videoHeight;
+              state.cam.passFlip = !state.cam.passFlip;
+
+              if (state.cam.passFlip) {
+                const crop = Math.floor(Math.min(vw, vh) * 0.78);
+                const sx = Math.floor((vw - crop) / 2);
+                const sy = Math.floor((vh - crop) / 2);
+                const out = Math.min(crop, 560);
+                state.cam.canvas.width = out;
+                state.cam.canvas.height = out;
+                state.cam.ctx.drawImage(v, sx, sy, crop, crop, 0, 0, out, out);
+                const img = state.cam.ctx.getImageData(0, 0, out, out);
+                const res = window.jsQR(img.data, out, out, { inversionAttempts: 'attemptBoth' });
+                if (res && res.data) handleDecodedQr(res.data);
+              } else {
+                const w = Math.min(vw, 640);
+                const h = Math.floor(vh * (w / vw));
+                state.cam.canvas.width = w;
+                state.cam.canvas.height = h;
+                state.cam.ctx.drawImage(v, 0, 0, w, h);
+                const img = state.cam.ctx.getImageData(0, 0, w, h);
+                const res = window.jsQR(img.data, w, h, { inversionAttempts: 'attemptBoth' });
+                if (res && res.data) handleDecodedQr(res.data);
+              }
+            } catch (_) {}
+          }
+        };
+
+        state.cam.raf = requestAnimationFrame(loop);
+      }
+
+      async function handleImageFile(file) {
+        if (!file) return;
+        showPopup('info', 'Membaca gambar QR...', file.name);
+        try {
+          await Promise.all([initBarcodeDetector(), ensureJsQr()]);
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = async () => {
+            try {
+              if (state.cam.detector) {
+                const detected = await state.cam.detector.detect(img).catch(() => []);
+                if (detected && detected[0]?.rawValue) {
+                  URL.revokeObjectURL(url);
+                  handleDecodedQr(detected[0].rawValue, true);
+                  return;
+                }
+              }
+              if (typeof window.jsQR !== 'undefined') {
+                const maxSide = 1280;
+                const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                const w = Math.max(1, Math.floor(img.width * scale));
+                const h = Math.max(1, Math.floor(img.height * scale));
+                const c = document.createElement('canvas');
+                c.width = w;
+                c.height = h;
+                const ctx = c.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                const data = ctx.getImageData(0, 0, w, h);
+                const code = window.jsQR(data.data, w, h, { inversionAttempts: 'attemptBoth' });
+                if (code && code.data) {
+                  URL.revokeObjectURL(url);
+                  handleDecodedQr(code.data, true);
+                  return;
+                }
+              }
+              URL.revokeObjectURL(url);
+              beep(false);
+              showPopup('err', 'QR tidak ditemukan di gambar', 'Pastikan gambar jelas dan tidak terpotong');
+            } catch (e) {
+              URL.revokeObjectURL(url);
+              beep(false);
+              showPopup('err', 'Gagal membaca gambar', e.message);
+            }
+          };
+          img.src = url;
+        } catch (err) {
+          beep(false);
+          showPopup('err', 'Gagal membuka gambar', err.message);
+        }
+      }
+
+      /* ===========================================================
+       * VERIFIKASI QR REAL-TIME & KOLEKSI ANTREAN
+       * =========================================================== */
+      async function handleDecodedQr(rawToken, bypassCooldown = false) {
+        const token = String(rawToken || '').trim();
+        if (!token || !state.session) return;
+
+        const now = Date.now();
+        if (!bypassCooldown) {
+          const until = state.cooldownMap.get(token) || 0;
+          if (now < until) return;
+        }
+        if (state.inFlightTokens.has(token)) return;
+
+        // Cek cepat jika token identik sudah ada di daftar antrean lokal
+        const existingLocal = state.queue.find(
+          (item) => item.scanned_token.toLowerCase() === token.toLowerCase() ||
+                    item.id_unik.toLowerCase() === token.toLowerCase()
+        );
+        if (existingLocal) {
+          state.cooldownMap.set(token, now + CONFIG.TOKEN_COOLDOWN_MS);
+          beep(true);
+          showPopup('warn', `Sudah di Daftar • ${existingLocal.nama_peserta}`, `Id Unik: ${existingLocal.id_unik}`);
+          return;
+        }
+
+        state.inFlightTokens.add(token);
+        state.cooldownMap.set(token, now + CONFIG.TOKEN_COOLDOWN_MS);
+        showPopup('info', 'Memverifikasi QR...', 'Mencocokkan data peserta resmi');
+
+        try {
+          const res = await apiCall('lookup_participant', {
+            qr_token: token,
+            materi: state.session.materi
+          }, 1);
+
+          const p = res.participant;
+          if (!p || !p.id_unik) {
+            throw new Error('Data peserta tidak lengkap.');
+          }
+
+          // Cek lagi berdasarkan Id Unik resmi (antisipasi QR berisi NIK/URL)
+          const dupInQueue = state.queue.find((q) => q.id_unik === p.id_unik);
+          if (dupInQueue) {
+            beep(true);
+            showPopup('warn', `Sudah di Daftar • ${p.nama_peserta}`, `Id Unik: ${p.id_unik}`);
             return;
           }
 
-          throw new Error('Kamera tidak tersedia.');
+          if (res.already_attended) {
+            beep(true);
+            showPopup('warn', `Sudah Absen • ${p.nama_peserta}`, `Tercatat sebelumnya di materi ini`);
+            return;
+          }
+
+          state.queue.unshift({
+            ...p,
+            scanned_token: token,
+            scanned_at: nowTimeShort()
+          });
+          saveDraft();
+          renderQueue();
+          beep(true);
+          showPopup('ok', `Berhasil • ${p.nama_peserta}`, `${p.id_unik} • ${p.delegasi || 'Peserta'}`);
         } catch (err) {
-          await stopCameraInternal();
-          els.camStatusText.textContent = 'Kamera belum aktif';
-          setCamOverlay(true, 'Kamera belum aktif. Izinkan kamera lalu ketuk tombol di bawah.', false, true);
+          beep(false);
+          showPopup('err', 'Tidak Ditemukan / Gagal', err.message || 'QR tidak terdaftar');
+        } finally {
+          state.inFlightTokens.delete(token);
         }
       }
 
-      function startCamera() {
-        state.camTransition = state.camTransition.then(startCameraInternal, startCameraInternal);
-        return state.camTransition;
+      function renderQueue() {
+        const count = state.queue.length;
+        els.queueCount.textContent = `${count} Peserta`;
+        els.btnSubmitBatch.disabled = count === 0;
+        els.btnSubmitBatch.textContent = count > 0
+          ? `Kirimkan Absen (${count} Peserta)`
+          : 'Kirimkan Absen';
+
+        els.queueEmpty.classList.toggle('hidden', count > 0);
+        els.queueList.classList.toggle('hidden', count === 0);
+
+        els.queueList.innerHTML = state.queue.map((item, idx) => `
+          <div class="queue-item">
+            <div>
+              <div class="queue-item__name">${escapeHtml(item.nama_peserta)}</div>
+              <div class="queue-item__meta">${escapeHtml(item.id_unik)} • ${escapeHtml(item.delegasi || '-')} • ${escapeHtml(item.scanned_at)}</div>
+            </div>
+            <button class="btn-remove" type="button" data-idx="${idx}" title="Hapus dari daftar">&times;</button>
+          </div>
+        `).join('');
       }
 
-      function stopCamera() {
-        state.camTransition = state.camTransition.then(stopCameraInternal, stopCameraInternal);
-        return state.camTransition;
-      }
+      /* ===========================================================
+       * KIRIM DATA SERENTAK (MINIMAL LOADING 10 DETIK & REAL NETWORK)
+       * =========================================================== */
+      async function submitBatchAttendance() {
+        if (!state.session || state.queue.length === 0) return;
 
-      /* =====================================================================
-       * SCAN DARI FILE GAMBAR / SCREENSHOT QR DI HP
-       * ===================================================================== */
-      function decodeImageWithJsQr(file) {
-        return new Promise((resolve, reject) => {
-          if (!window.jsQR) return reject(new Error('jsQR tidak tersedia'));
-          const url = URL.createObjectURL(file);
-          const img = new Image();
-          img.onload = () => {
-            try {
-              const maxSide = 1200;
-              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-              const w = Math.max(1, Math.floor(img.width * scale));
-              const h = Math.max(1, Math.floor(img.height * scale));
-              const c = document.createElement('canvas');
-              c.width = w;
-              c.height = h;
-              const ctx = c.getContext('2d');
-              ctx.drawImage(img, 0, 0, w, h);
-              const data = ctx.getImageData(0, 0, w, h);
-              const res = window.jsQR(data.data, w, h, { inversionAttempts: 'attemptBoth' });
-              if (res?.data) resolve(res.data);
-              else reject(new Error('QR tidak ditemukan pada gambar.'));
-            } catch (e) {
-              reject(e);
-            } finally {
-              URL.revokeObjectURL(url);
+        stopCamera();
+        els.loadingScreen.classList.remove('hidden');
+        els.loadingRing.classList.remove('hidden');
+        els.loadingErrorActions.classList.add('hidden');
+        els.loadingTitle.textContent = 'Mengirimkan Absensi';
+        els.loadingSub.textContent = `Mengirim ${state.queue.length} peserta ke sheet "${state.session.materi}"...`;
+        els.loadingBar.style.width = '4%';
+
+        const startAt = performance.now();
+        let networkFinished = false;
+        let networkResult = null;
+        let networkError = null;
+
+        // Timer UI real-time
+        const timerInterval = setInterval(() => {
+          const elapsed = performance.now() - startAt;
+          els.loadingTimer.textContent = `${(elapsed / 1000).toFixed(1)}s`;
+
+          if (!networkFinished) {
+            const pct = Math.min(92, (elapsed / CONFIG.MIN_SEND_ANIM_MS) * 90);
+            els.loadingBar.style.width = `${Math.max(6, pct)}%`;
+            if (elapsed > 3500 && elapsed < 7500) {
+              els.loadingSub.textContent = 'Memvalidasi data peserta di Google Sheets...';
+            } else if (elapsed >= 7500) {
+              els.loadingSub.textContent = 'Menunggu konfirmasi akhir server...';
             }
+          } else {
+            const pct = Math.min(100, (elapsed / CONFIG.MIN_SEND_ANIM_MS) * 100);
+            els.loadingBar.style.width = `${pct}%`;
+          }
+        }, 80);
+
+        try {
+          const payload = {
+            tx_id: uuid(),
+            session: state.session,
+            participants: state.queue.map((q) => ({ id_unik: q.id_unik }))
           };
-          img.onerror = () => {
-            URL.revokeObjectURL(url);
-            reject(new Error('Gambar gagal dibuka.'));
-          };
-          img.src = url;
-        });
+
+          networkResult = await apiCall('submit_batch_attendance', payload, 2);
+          networkFinished = true;
+
+          // Pastikan durasi animasi minimal 10 detik, atau lebih lama jika jaringan butuh >10 detik
+          const elapsed = performance.now() - startAt;
+          if (elapsed < CONFIG.MIN_SEND_ANIM_MS) {
+            els.loadingSub.textContent = 'Menyelesaikan sinkronisasi data...';
+            await wait(CONFIG.MIN_SEND_ANIM_MS - elapsed);
+          }
+
+          clearInterval(timerInterval);
+          els.loadingBar.style.width = '100%';
+          els.loadingScreen.classList.add('hidden');
+
+          // Hapus hanya antrean lokal yang sudah terkirim, JANGAN sentuh data di Sheet
+          state.queue = [];
+          clearDraft();
+          openSuccessPage(networkResult);
+        } catch (err) {
+          networkError = err;
+          clearInterval(timerInterval);
+          els.loadingRing.classList.add('hidden');
+          els.loadingTitle.textContent = 'Pengiriman Gagal';
+          els.loadingSub.textContent = `${networkError.message} Data peserta masih aman di daftar lokal.`;
+          els.loadingErrorActions.classList.remove('hidden');
+        }
       }
 
-      async function handleFileScan(file) {
-        if (!file) return;
-        clearTimeout(state.nextTimer);
-        state.mode = 'checking';
-        setCamOverlay(true, 'Membaca QR dari gambar...', true, false);
-        await stopCamera();
+      function openSuccessPage(result) {
+        els.viewSetup.classList.add('hidden');
+        els.viewScanner.classList.add('hidden');
+        els.viewSuccess.classList.remove('hidden');
 
-        let decoded = null;
+        const saved = result?.saved_count ?? 0;
+        const skipped = result?.skipped_duplicates ?? 0;
+        const sheetName = result?.sheet_name || state.session?.materi || '-';
+        const timeStr = result?.server_time_display || nowTimeShort();
+
+        els.doneSummary.innerHTML = `
+          <div><strong>Materi:</strong> ${escapeHtml(state.session?.materi || '-')}</div>
+          <div><strong>Sheet Tujuan:</strong> ${escapeHtml(sheetName)}</div>
+          <div><strong>Tersimpan Baru:</strong> ${saved} peserta${skipped > 0 ? ` (${skipped} duplikat dilewati)` : ''}</div>
+          <div><strong>Waktu Server:</strong> ${escapeHtml(timeStr)}</div>
+        `;
+      }
+
+      async function handleRefreshAndReset() {
+        els.btnRefreshApp.disabled = true;
+        els.btnRefreshApp.textContent = 'Merefresh Cache...';
+        clearDraft();
+
+        // Hanya membersihkan cache browser (HTML/CSS/JS) agar fresh, tidak mengganggu Google Sheet
         try {
-          await ensureLibraries();
-          if (state.cam.html5) {
-            try {
-              decoded = await state.cam.html5.scanFile(file, false);
-            } catch (_) {}
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
           }
-          if (!decoded && window.jsQR) {
-            decoded = await decodeImageWithJsQr(file);
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map((r) => r.update().catch(() => {})));
           }
         } catch (_) {}
 
-        if (decoded && decoded.trim()) {
-          state.mode = 'scanning';
-          await verifyQr(decoded.trim(), 'qr');
-        } else {
-          beep(false);
-          state.mode = 'done';
-          setCamOverlay(false);
-          showResult({
-            type: 'error',
-            title: 'QR TIDAK TERBACA',
-            time: nowTime(),
-            participant: null,
-            message: 'QR tidak ditemukan di gambar tersebut. Mengulang scan otomatis...',
-            showActions: false
-          });
-          state.nextTimer = setTimeout(() => resumeScan(false), CONFIG.AUTO_FAIL_RESUME_MS);
-        }
+        window.location.reload();
       }
 
-      /* =====================================================================
-       * LANGKAH 1: CEK DATA QR PESERTA (GAGAL -> OTOMATIS SCAN LAGI)
-       * ===================================================================== */
-      async function verifyQr(token, source) {
-        if (state.mode === 'checking' || state.mode === 'sending') return;
-
-        clearTimeout(state.nextTimer);
-        state.mode = 'checking';
-        state.lastToken = token;
-        state.pendingScan = null;
-
-        setCamOverlay(true, 'Memeriksa QR peserta...', true, false);
-        els.resultCard.classList.add('hidden');
-
-        try {
-          const data = await apiCall(
-            'lookup_participant',
-            { qr_token: token },
-            2,
-            (attempt, max) => setCamOverlay(true, `Menghubungi server (${attempt}/${max})...`, true, false)
-          );
-
-          if (data?.session_name) {
-            els.sessionLabel.textContent = data.session_name;
-          }
-
-          if (data?.already_attended) {
-            beep(true);
-            state.mode = 'done';
-            showResult({
-              type: 'already',
-              title: 'SUDAH ABSEN',
-              time: data.recorded_time || nowTime(),
-              participant: data.participant || null,
-              message: data.message || 'Peserta sudah tercatat hadir sebelumnya.',
-              showActions: false
-            });
-            if (source === 'manual') els.manualInput.value = '';
-            state.nextTimer = setTimeout(() => resumeScan(true), CONFIG.AUTO_ALREADY_RESUME_MS);
-            return;
-          }
-
-          beep(true);
-          state.mode = 'preview';
-          state.pendingScan = {
-            token,
-            source,
-            txId: uuid(),
-            participant: data.participant
-          };
-
-          showResult({
-            type: 'ready',
-            title: 'QR VALID — SIAP KIRIM',
-            time: nowTime(),
-            participant: data.participant || null,
-            message: 'Periksa data peserta di atas lalu tekan "Kirim Data".',
-            showActions: true
-          });
-          if (source === 'manual') els.manualInput.value = '';
-        } catch (err) {
-          beep(false);
-          state.mode = 'done';
-
-          const errTitle = err.code === 'QR_NOT_FOUND'
-            ? 'QR TIDAK DIKENALI'
-            : (err.code === 'PARTICIPANT_INACTIVE' ? 'PESERTA NONAKTIF' : 'SCAN GAGAL');
-
-          const errMsg = err.code === 'QR_NOT_FOUND'
-            ? `QR tidak terdaftar (Terbaca: "${token}"). Mengulang scan otomatis...`
-            : `${err.message} Mengulang scan otomatis...`;
-
-          showResult({
-            type: 'error',
-            title: errTitle,
-            time: nowTime(),
-            participant: err.data?.participant || null,
-            message: errMsg,
-            showActions: false
-          });
-
-          state.nextTimer = setTimeout(() => resumeScan(true), CONFIG.AUTO_FAIL_RESUME_MS);
-        } finally {
-          setCamOverlay(false);
+      /* ===========================================================
+       * PWA & BOOTSTRAP
+       * =========================================================== */
+      function initPwa() {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
-      }
-
-      /* =====================================================================
-       * LANGKAH 2: KIRIM DATA SAAT TOMBOL "KIRIM DATA" DITEKAN
-       * ===================================================================== */
-      async function sendPendingData() {
-        if (state.mode !== 'preview' || !state.pendingScan) return;
-
-        const pending = state.pendingScan;
-        state.mode = 'sending';
-        els.btnSendData.disabled = true;
-        els.btnCancel.disabled = true;
-        els.btnSendData.textContent = 'Mengirim...';
-        els.resultMsg.textContent = 'Menyimpan absensi ke Google Sheet...';
-
-        try {
-          const data = await apiCall(
-            'scan_attendance',
-            { qr_token: pending.token, source: pending.source, tx_id: pending.txId },
-            CONFIG.MAX_RETRIES,
-            (attempt, max) => {
-              els.resultMsg.textContent = `Server antre (${attempt}/${max}), mengirim ulang...`;
-            }
-          );
-
-          const already = data?.status === 'ALREADY_ATTENDED' || data?.already_attended === true;
-          beep(true);
-          state.mode = 'done';
-          state.pendingScan = null;
-
-          showResult({
-            type: already ? 'already' : 'success',
-            title: already ? 'SUDAH ABSEN' : 'DATA TERKIRIM',
-            time: data?.server_time_display || nowTime(),
-            participant: data?.participant || pending.participant,
-            message: data?.message || 'Data absensi berhasil disimpan ke Google Sheet.',
-            showActions: false
-          });
-
-          state.nextTimer = setTimeout(() => resumeScan(true), CONFIG.AUTO_SUCCESS_RESUME_MS);
-        } catch (err) {
-          beep(false);
-          if (err.code === 'QR_NOT_FOUND' || err.code === 'PARTICIPANT_INACTIVE') {
-            state.mode = 'done';
-            state.pendingScan = null;
-            showResult({
-              type: 'error',
-              title: 'GAGAL KIRIM',
-              time: nowTime(),
-              participant: pending.participant,
-              message: `${err.message} Mengulang scan otomatis...`,
-              showActions: false
-            });
-            state.nextTimer = setTimeout(() => resumeScan(true), CONFIG.AUTO_FAIL_RESUME_MS);
-          } else {
-            state.mode = 'preview';
-            els.btnSendData.disabled = false;
-            els.btnCancel.disabled = false;
-            els.btnSendData.textContent = 'Kirim Data';
-            els.resultMsg.textContent = `Gagal kirim: ${err.message} Tekan "Kirim Data" lagi.`;
-          }
-        }
-      }
-
-      function showResult({ type, title, time, participant, message, showActions }) {
-        els.resultCard.className = `result-card result-card--${type}`;
-        els.resultTop.className = `result-top result-top--${type}`;
-        els.resultTitle.textContent = title;
-        els.resultTime.textContent = time;
-
-        if (participant) {
-          els.pName.textContent = participant.nama || '-';
-          els.pId.textContent = participant.id_peserta || '-';
-          els.pDel.textContent = participant.delegasi || '-';
-
-          const oldImg = els.avatarBox.querySelector('img');
-          if (oldImg) oldImg.remove();
-          els.avatarText.textContent = initials(participant.nama);
-
-          if (isSafeImg(participant.foto_url)) {
-            const img = document.createElement('img');
-            img.src = participant.foto_url;
-            img.alt = participant.nama || 'Peserta';
-            img.onerror = () => { img.remove(); els.avatarText.classList.remove('hidden'); };
-            els.avatarText.classList.add('hidden');
-            els.avatarBox.appendChild(img);
-          } else {
-            els.avatarText.classList.remove('hidden');
-          }
-          els.personBox.classList.remove('hidden');
-        } else {
-          els.personBox.classList.add('hidden');
-        }
-
-        els.resultMsg.textContent = message || '';
-        els.btnSendData.disabled = false;
-        els.btnCancel.disabled = false;
-        els.btnSendData.textContent = 'Kirim Data';
-        els.actionRow.classList.toggle('hidden', !showActions);
-        els.resultCard.classList.remove('hidden');
-      }
-
-      function resumeScan(withCooldown) {
-        clearTimeout(state.nextTimer);
-        state.pendingScan = null;
-        state.cooldownUntil = withCooldown ? Date.now() + CONFIG.COOLDOWN_MS : 0;
-        state.mode = 'scanning';
-        els.resultCard.classList.add('hidden');
-        setCamOverlay(false);
-
-        const v = getActiveVideoEl();
-        const track = v?.srcObject?.getVideoTracks?.()[0];
-        if (!state.cam.active || !track || track.readyState !== 'live') {
-          startCamera();
-        }
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          state.deferredPrompt = e;
+          els.btnInstallApp.classList.remove('hidden');
+        });
+        els.btnInstallApp.addEventListener('click', async () => {
+          if (!state.deferredPrompt) return;
+          state.deferredPrompt.prompt();
+          await state.deferredPrompt.userChoice;
+          state.deferredPrompt = null;
+          els.btnInstallApp.classList.add('hidden');
+        });
       }
 
       function bootstrap() {
-        updateNet();
-        window.addEventListener('online', updateNet);
-        window.addEventListener('offline', updateNet);
+        populateMateri();
+        updateNetworkBadge();
+        initPwa();
 
-        els.btnEnableCam.addEventListener('click', startCamera);
-        els.btnTorch.addEventListener('click', toggleTorch);
+        window.addEventListener('online', updateNetworkBadge);
+        window.addEventListener('offline', updateNetworkBadge);
+
+        [els.inpMateri, els.inpPemateri, els.inpWaktu, els.inpModerator, els.inpInspel].forEach((el) => {
+          el.addEventListener('input', checkSetupCompleteness);
+          el.addEventListener('change', checkSetupCompleteness);
+        });
+
+        els.btnNowTime.addEventListener('click', () => {
+          const d = new Date();
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mm = String(d.getMinutes()).padStart(2, '0');
+          const tgl = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+          els.inpWaktu.value = `${tgl}, ${hh}:${mm} WIB`;
+          checkSetupCompleteness();
+        });
+
+        els.setupForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const sessionData = {
+            materi: els.inpMateri.value.trim(),
+            pemateri: els.inpPemateri.value.trim(),
+            waktu_materi: els.inpWaktu.value.trim(),
+            moderator: els.inpModerator.value.trim(),
+            inspel: els.inpInspel.value.trim()
+          };
+          if (Object.values(sessionData).some((v) => !v)) return;
+          enterScannerView(sessionData);
+        });
+
+        els.btnBackSetup.addEventListener('click', () => {
+          if (state.queue.length > 0) {
+            const ok = confirm(`Ada ${state.queue.length} peserta belum dikirim. Kembali mengubah data sesi? (Daftar tetap tersimpan)`);
+            if (!ok) return;
+          }
+          stopCamera();
+          els.viewScanner.classList.add('hidden');
+          els.viewSetup.classList.remove('hidden');
+          els.inpMateri.value = state.session?.materi || '';
+          els.inpPemateri.value = state.session?.pemateri || '';
+          els.inpWaktu.value = state.session?.waktu_materi || '';
+          els.inpModerator.value = state.session?.moderator || '';
+          els.inpInspel.value = state.session?.inspel || '';
+          checkSetupCompleteness();
+        });
+
+        els.btnRetryCam.addEventListener('click', () => startCamera());
+
+        els.btnTorch.addEventListener('click', async () => {
+          const track = state.cam.stream?.getVideoTracks?.()[0];
+          if (!track) return;
+          try {
+            const next = !state.cam.torchOn;
+            await track.applyConstraints({ advanced: [{ torch: next }] });
+            state.cam.torchOn = next;
+            els.btnTorch.classList.toggle('tool-chip--active', next);
+            els.btnTorch.textContent = next ? 'Senter On' : 'Senter';
+          } catch (_) {}
+        });
+
+        els.btnSwitchCam.addEventListener('click', () => {
+          if (state.cam.devices.length < 2) return;
+          state.cam.deviceIdx = (state.cam.deviceIdx + 1) % state.cam.devices.length;
+          startCamera(state.cam.devices[state.cam.deviceIdx].deviceId);
+        });
+
+        els.zoomRange.addEventListener('input', () => {
+          const val = Number(els.zoomRange.value);
+          els.zoomVal.textContent = `${val.toFixed(1)}x`;
+          const track = state.cam.stream?.getVideoTracks?.()[0];
+          if (track && track.applyConstraints) {
+            track.applyConstraints({ advanced: [{ zoom: val }] }).catch(() => {});
+          }
+        });
+
         els.btnPickImage.addEventListener('click', () => {
           els.fileInput.value = '';
           els.fileInput.click();
         });
-        els.fileInput.addEventListener('change', (e) => {
-          const f = e.target.files && e.target.files[0];
-          if (f) handleFileScan(f);
-        });
 
-        els.btnSendData.addEventListener('click', sendPendingData);
-        els.btnCancel.addEventListener('click', () => resumeScan(true));
+        els.fileInput.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (f) handleImageFile(f);
+        });
 
         els.manualForm.addEventListener('submit', (e) => {
           e.preventDefault();
-          const v = els.manualInput.value.trim();
-          if (v && state.mode !== 'checking' && state.mode !== 'sending') {
-            verifyQr(v, 'manual');
+          const val = els.manualInput.value.trim();
+          if (!val) return;
+          els.manualInput.value = '';
+          handleDecodedQr(val, true);
+        });
+
+        els.queueList.addEventListener('click', (e) => {
+          const btn = e.target.closest('.btn-remove');
+          if (!btn) return;
+          const idx = Number(btn.dataset.idx);
+          if (!Number.isNaN(idx)) {
+            state.queue.splice(idx, 1);
+            saveDraft();
+            renderQueue();
           }
         });
+
+        els.btnSubmitBatch.addEventListener('click', submitBatchAttendance);
+        els.btnRetrySend.addEventListener('click', submitBatchAttendance);
+        els.btnBackToQueue.addEventListener('click', () => {
+          els.loadingScreen.classList.add('hidden');
+          startCamera();
+        });
+
+        els.btnRefreshApp.addEventListener('click', handleRefreshAndReset);
 
         document.addEventListener('visibilitychange', () => {
-          if (document.hidden) {
-            stopCamera();
-          } else if (state.mode !== 'checking' && state.mode !== 'sending') {
-            startCamera();
-          }
+          if (els.viewScanner.classList.contains('hidden')) return;
+          if (document.hidden) stopCamera();
+          else startCamera();
         });
 
-        apiCall('get_scanner_status', {}, 0).then((d) => {
-          if (d?.active_session?.nama_materi) {
-            els.sessionLabel.textContent = d.active_session.nama_materi;
-          }
-        }).catch(() => {});
-
-        startCamera();
+        // Pulihkan draft sesi bila ada antrean yang belum sempat dikirim
+        const draft = loadDraft();
+        if (draft && draft.session && Array.isArray(draft.queue) && draft.queue.length > 0) {
+          state.queue = draft.queue;
+          enterScannerView(draft.session);
+        } else {
+          checkSetupCompleteness();
+        }
       }
 
       bootstrap();
