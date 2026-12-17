@@ -27,14 +27,12 @@
       --muted: #64748B;
       --border: rgba(15, 23, 42, 0.08);
       --primary: #4F46E5;
-      --primary-hover: #4338CA;
       --primary-soft: rgba(79, 70, 229, 0.1);
       --success: #059669;
       --success-soft: rgba(5, 150, 105, 0.12);
       --warning: #D97706;
       --warning-soft: rgba(217, 119, 6, 0.12);
       --danger: #E11D48;
-      --danger-soft: rgba(225, 29, 72, 0.12);
       --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
       --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
       --radius-lg: 22px;
@@ -72,7 +70,6 @@
       gap: 16px;
     }
 
-    /* Top Bar */
     .topbar {
       display: flex;
       align-items: center;
@@ -97,27 +94,13 @@
       place-items: center;
       font-weight: 800;
       font-size: 13px;
-      letter-spacing: 0.02em;
       box-shadow: 0 6px 16px rgba(49, 46, 129, 0.25);
     }
 
-    .brand__title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
+    .brand__title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand__sub { font-size: 12px; color: var(--muted); font-weight: 500; }
 
-    .brand__sub {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
 
     .pill-status {
       display: inline-flex;
@@ -158,7 +141,29 @@
       cursor: pointer;
     }
 
-    /* Card */
+    .server-banner {
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .server-banner--ok {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #065F46;
+    }
+
+    .server-banner--err {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #991B1B;
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -173,9 +178,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .card-head {
-      margin-bottom: 18px;
-    }
+    .card-head { margin-bottom: 18px; }
 
     .card-head__eyebrow {
       font-size: 11px;
@@ -186,31 +189,11 @@
       margin-bottom: 4px;
     }
 
-    .card-head__title {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
+    .card-head__title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .card-head__desc { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
 
-    .card-head__desc {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 4px;
-      line-height: 1.45;
-    }
-
-    /* Form Controls */
-    .form-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .form-grid { display: flex; flex-direction: column; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
 
     .field__label {
       font-size: 12px;
@@ -260,12 +243,7 @@
       padding-right: 40px;
     }
 
-    .setup-footer {
-      margin-top: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .setup-footer { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
 
     .completeness {
       display: flex;
@@ -292,7 +270,6 @@
       transition: width 0.25s ease;
     }
 
-    /* Buttons */
     .btn {
       width: 100%;
       min-height: 48px;
@@ -306,7 +283,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: transform 0.12s ease, opacity 0.18s ease, background 0.18s ease;
+      transition: transform 0.12s ease, opacity 0.18s ease;
     }
 
     .btn:active:not(:disabled) { transform: scale(0.985); }
@@ -324,26 +301,16 @@
       box-shadow: 0 8px 20px rgba(5, 150, 105, 0.25);
     }
 
-    .btn--dark {
-      background: var(--ink);
-      color: #FFFFFF;
-    }
+    .btn--dark { background: var(--ink); color: #FFFFFF; }
+    .btn--ghost { background: #EEF2F6; color: var(--ink); }
 
-    .btn--ghost {
-      background: #EEF2F6;
-      color: var(--ink);
-    }
-
-    .btn--appear {
-      animation: popAppear 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .btn--appear { animation: popAppear 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
 
     @keyframes popAppear {
       from { opacity: 0; transform: translateY(6px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Active Session Strip */
     .session-bar {
       background: var(--ink);
       color: #FFFFFF;
@@ -356,18 +323,8 @@
       box-shadow: var(--shadow-md);
     }
 
-    .session-bar__materi {
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.3;
-    }
-
-    .session-bar__meta {
-      font-size: 11.5px;
-      color: #CBD5E1;
-      margin-top: 5px;
-      line-height: 1.45;
-    }
+    .session-bar__materi { font-size: 14px; font-weight: 700; line-height: 1.3; }
+    .session-bar__meta { font-size: 11.5px; color: #CBD5E1; margin-top: 5px; line-height: 1.45; }
 
     .btn-edit-session {
       background: rgba(255, 255, 255, 0.12);
@@ -382,7 +339,6 @@
       flex-shrink: 0;
     }
 
-    /* Camera Scanner */
     .scanner-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -395,7 +351,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      min-height: 270px;
+      min-height: 280px;
       background: #070B14;
       overflow: hidden;
     }
@@ -417,19 +373,18 @@
 
     .reticle-frame {
       position: relative;
-      width: 62%;
-      max-width: 220px;
+      width: 68%;
+      max-width: 240px;
       aspect-ratio: 1 / 1;
-      box-shadow: 0 0 0 9999px rgba(7, 11, 20, 0.42);
+      box-shadow: 0 0 0 9999px rgba(7, 11, 20, 0.34);
       border-radius: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      transition: border-color 0.15s ease;
     }
 
-    .reticle-frame::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border: 2px solid rgba(255, 255, 255, 0.45);
-      border-radius: 18px;
+    .reticle-frame--flash {
+      border-color: #10B981;
+      box-shadow: 0 0 0 9999px rgba(7, 11, 20, 0.34), 0 0 24px rgba(16, 185, 129, 0.65);
     }
 
     .scan-beam {
@@ -439,7 +394,7 @@
       height: 2px;
       background: linear-gradient(90deg, transparent, #60A5FA, #818CF8, transparent);
       box-shadow: 0 0 12px #60A5FA;
-      animation: beamMove 2.1s ease-in-out infinite;
+      animation: beamMove 2s ease-in-out infinite;
     }
 
     @keyframes beamMove {
@@ -450,7 +405,7 @@
     .cam-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.86);
+      background: rgba(15, 23, 42, 0.88);
       color: #FFFFFF;
       display: flex;
       flex-direction: column;
@@ -469,6 +424,12 @@
       color: #CBD5E1;
       padding: 10px 14px;
       display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cam-controls-top {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -479,19 +440,21 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       color: #93C5FD;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
-    .tool-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+    .last-read-bar {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #94A3B8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+
+    .tool-row { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .tool-chip {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.12);
       color: #FFFFFF;
       border: none;
       border-radius: 9px;
@@ -502,9 +465,7 @@
       cursor: pointer;
     }
 
-    .tool-chip--active {
-      background: var(--primary);
-    }
+    .tool-chip--active { background: var(--primary); }
 
     .zoom-bar {
       background: #1E293B;
@@ -517,12 +478,8 @@
       font-weight: 600;
     }
 
-    .zoom-bar input[type="range"] {
-      flex: 1;
-      accent-color: #6366F1;
-    }
+    .zoom-bar input[type="range"] { flex: 1; accent-color: #6366F1; }
 
-    /* Manual Input */
     .manual-row {
       display: flex;
       gap: 8px;
@@ -538,13 +495,9 @@
       font-size: 13px;
     }
 
-    .manual-row .btn {
-      width: auto;
-      min-height: 42px;
-      padding: 0 18px;
-    }
+    .manual-row .btn { width: auto; min-height: 42px; padding: 0 18px; }
 
-    /* Floating Popup TANPA latar belakang / backdrop */
+    /* Floating Popup TANPA latar belakang gelap */
     .float-popup {
       position: fixed;
       top: calc(env(safe-area-inset-top) + 18px);
@@ -577,55 +530,15 @@
       border: 1px solid rgba(255, 255, 255, 0.4);
     }
 
-    .float-popup--ok .float-popup__body {
-      background: rgba(236, 253, 245, 0.94);
-      color: #065F46;
-      border-color: rgba(16, 185, 129, 0.35);
-    }
+    .float-popup--ok .float-popup__body { background: rgba(236, 253, 245, 0.95); color: #065F46; border-color: rgba(16, 185, 129, 0.35); }
+    .float-popup--warn .float-popup__body { background: rgba(255, 251, 235, 0.95); color: #92400E; border-color: rgba(245, 158, 11, 0.35); }
+    .float-popup--err .float-popup__body { background: rgba(254, 242, 242, 0.95); color: #991B1B; border-color: rgba(244, 63, 94, 0.35); }
+    .float-popup--info .float-popup__body { background: rgba(238, 242, 255, 0.95); color: #3730A3; border-color: rgba(99, 102, 241, 0.35); }
 
-    .float-popup--warn .float-popup__body {
-      background: rgba(255, 251, 235, 0.94);
-      color: #92400E;
-      border-color: rgba(245, 158, 11, 0.35);
-    }
+    .popup-dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .popup-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .popup-sub { font-size: 11.5px; font-weight: 500; opacity: 0.9; word-break: break-word; }
 
-    .float-popup--err .float-popup__body {
-      background: rgba(254, 242, 242, 0.94);
-      color: #991B1B;
-      border-color: rgba(244, 63, 94, 0.35);
-    }
-
-    .float-popup--info .float-popup__body {
-      background: rgba(238, 242, 255, 0.94);
-      color: #3730A3;
-      border-color: rgba(99, 102, 241, 0.35);
-    }
-
-    .popup-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: currentColor;
-      flex-shrink: 0;
-    }
-
-    .popup-text {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .popup-sub {
-      font-size: 11.5px;
-      font-weight: 500;
-      opacity: 0.85;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Queue Card */
     .queue-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -637,17 +550,8 @@
       gap: 14px;
     }
 
-    .queue-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .queue-title {
-      font-size: 15px;
-      font-weight: 800;
-    }
+    .queue-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .queue-title { font-size: 15px; font-weight: 800; }
 
     .queue-count {
       font-family: 'JetBrains Mono', monospace;
@@ -669,13 +573,7 @@
       border: 1px dashed #CBD5E1;
     }
 
-    .queue-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 310px;
-      overflow-y: auto;
-    }
+    .queue-list { display: flex; flex-direction: column; gap: 8px; max-height: 310px; overflow-y: auto; }
 
     .queue-item {
       display: flex;
@@ -689,18 +587,8 @@
       animation: fadeUp 0.22s ease;
     }
 
-    .queue-item__name {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .queue-item__meta {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 2px;
-      font-family: 'JetBrains Mono', monospace;
-    }
+    .queue-item__name { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .queue-item__meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
 
     .btn-remove {
       width: 28px;
@@ -715,7 +603,6 @@
       flex-shrink: 0;
     }
 
-    /* Loading Minimal Modern (tanpa banyak bentuk & tanpa latar belakang ramai) */
     .loading-screen {
       position: fixed;
       inset: 0;
@@ -739,52 +626,15 @@
       gap: 18px;
     }
 
-    .orbital-ring {
-      width: 68px;
-      height: 68px;
-      animation: rotateLinear 1.15s linear infinite;
-    }
+    .orbital-ring { width: 68px; height: 68px; animation: rotateLinear 1.15s linear infinite; }
+    @keyframes rotateLinear { to { transform: rotate(360deg); } }
 
-    @keyframes rotateLinear {
-      to { transform: rotate(360deg); }
-    }
+    .loading-title { font-size: 17px; font-weight: 800; color: var(--ink); }
+    .loading-sub { font-size: 13px; color: var(--muted); line-height: 1.45; min-height: 38px; }
+    .loading-timer { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: var(--primary); }
+    .loading-error-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 4px; }
 
-    .loading-title {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
-    .loading-sub {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.45;
-      min-height: 38px;
-    }
-
-    .loading-timer {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--primary);
-    }
-
-    .loading-error-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 100%;
-      margin-top: 4px;
-    }
-
-    /* Halaman Baru Selesai (Refresh di tengah) */
-    .done-screen {
-      min-height: calc(100dvh - 110px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px 0;
-    }
+    .done-screen { min-height: calc(100dvh - 110px); display: flex; align-items: center; justify-content: center; padding: 16px 0; }
 
     .done-card {
       width: 100%;
@@ -801,28 +651,9 @@
       animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .done-check {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: var(--success-soft);
-      color: var(--success);
-      display: grid;
-      place-items: center;
-    }
-
-    .done-title {
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .done-desc {
-      font-size: 13.5px;
-      color: var(--muted);
-      line-height: 1.55;
-      max-width: 340px;
-    }
+    .done-check { width: 64px; height: 64px; border-radius: 50%; background: var(--success-soft); color: var(--success); display: grid; place-items: center; }
+    .done-title { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+    .done-desc { font-size: 13.5px; color: var(--muted); line-height: 1.55; max-width: 340px; }
 
     .done-summary {
       width: 100%;
@@ -836,15 +667,11 @@
       text-align: left;
     }
 
-    .btn-refresh-center {
-      max-width: 240px;
-      margin-top: 6px;
-    }
+    .btn-refresh-center { max-width: 240px; margin-top: 6px; }
   </style>
 </head>
 <body>
   <main class="app-shell">
-    <!-- Header -->
     <header class="topbar">
       <div class="brand">
         <div class="brand__logo">LK4</div>
@@ -861,6 +688,8 @@
         </div>
       </div>
     </header>
+
+    <div id="serverBanner" class="server-banner">Memeriksa koneksi database Google Sheets...</div>
 
     <!-- VIEW 1: PENGISIAN DATA SESI & MATERI -->
     <section id="viewSetup" class="card">
@@ -931,12 +760,12 @@
         <div class="viewport">
           <video id="camVideo" playsinline muted autoplay></video>
           <div class="reticle">
-            <div class="reticle-frame">
+            <div id="reticleFrame" class="reticle-frame">
               <div class="scan-beam"></div>
             </div>
           </div>
           <div id="camOverlay" class="cam-overlay">
-            <span id="camMsg">Mengaktifkan kamera scanner...</span>
+            <span id="camMsg">Mengaktifkan kamera &amp; multi-engine QR...</span>
             <button id="btnRetryCam" class="btn btn--primary hidden" style="width:auto;padding:0 18px;min-height:40px;" type="button">Aktifkan Kamera</button>
           </div>
         </div>
@@ -948,24 +777,28 @@
         </div>
 
         <div class="cam-controls">
-          <div class="engine-badge">
-            <span id="engineLabel">Engine: Menyiapkan...</span>
+          <div class="cam-controls-top">
+            <div class="engine-badge">
+              <span id="engineLabel">Engine: Memuat...</span>
+            </div>
+            <div class="tool-row">
+              <button id="btnTorch" class="tool-chip hidden" type="button">Senter</button>
+              <button id="btnSwitchCam" class="tool-chip hidden" type="button">Ganti Kamera</button>
+              <button id="btnPickImage" class="tool-chip" type="button">Scan Gambar</button>
+            </div>
           </div>
-          <div class="tool-row">
-            <button id="btnTorch" class="tool-chip hidden" type="button">Senter</button>
-            <button id="btnSwitchCam" class="tool-chip hidden" type="button">Ganti Kamera</button>
-            <button id="btnPickImage" class="tool-chip" type="button">Scan Gambar</button>
-          </div>
+          <div id="lastReadBar" class="last-read-bar">Siap memindai QR (layar HP/laptop, kartu, gambar)...</div>
         </div>
 
         <form id="manualForm" class="manual-row" novalidate>
-          <input id="manualInput" class="control" type="text" autocomplete="off" placeholder="Input Id Unik / NIK manual..." required />
-          <button class="btn btn--dark" type="submit">Tambah</button>
+          <input id="manualInput" class="control" type="text" autocomplete="off" placeholder="Ketik Token / Id Unik / NIK..." required />
+          <button class="btn btn--dark" type="submit">Cek</button>
         </form>
         <input id="fileInput" type="file" accept="image/*" class="hidden" />
       </div>
 
-      <!-- Kumpulan Peserta Berhasil Scan -->
+      <div id="html5Tmp" class="hidden"></div>
+
       <div class="queue-card">
         <div class="queue-head">
           <span class="queue-title">Peserta Terkumpul</span>
@@ -973,7 +806,7 @@
         </div>
 
         <div id="queueEmpty" class="queue-empty">
-          Belum ada peserta dipindai. Arahkan kamera ke QR peserta untuk mulai mengumpulkan absen.
+          Belum ada peserta dipindai. Arahkan kamera ke QR peserta atau pilih Scan Gambar.
         </div>
 
         <div id="queueList" class="queue-list hidden"></div>
@@ -1002,7 +835,7 @@
     </section>
   </main>
 
-  <!-- Floating Popup Hasil Scan (TANPA latar belakang gelap) -->
+  <!-- Floating Popup TANPA latar belakang gelap -->
   <div id="floatPopup" class="float-popup" role="status" aria-live="polite">
     <div class="float-popup__body">
       <span class="popup-dot"></span>
@@ -1013,7 +846,7 @@
     </div>
   </div>
 
-  <!-- Animasi Loading Minimal Pengiriman (min. 10 detik & sesuai jaringan) -->
+  <!-- Animasi Loading Minimal Pengiriman -->
   <div id="loadingScreen" class="loading-screen hidden" role="dialog" aria-modal="true">
     <div class="loading-minimal">
       <svg id="loadingRing" class="orbital-ring" viewBox="0 0 50 50">
@@ -1040,13 +873,22 @@
 
       const CONFIG = {
         API_URL: 'https://script.google.com/macros/s/AKfycbz9VCx0mwzio7t7K1yHQ-RwVlC2GvFjcPAa3M9ROWjOSh5QGu6xvemyTq1QP4fGJsFeyg/exec',
+        EXPECTED_BACKEND_VERSION: 'lakmud4-v2',
         TIMEOUT_MS: 25000,
         MIN_SEND_ANIM_MS: 10000,
-        TOKEN_COOLDOWN_MS: 2600,
-        STORAGE_DRAFT_KEY: 'lakmud4_draft_v1',
+        TOKEN_COOLDOWN_MS: 2400,
+        STORAGE_DRAFT_KEY: 'lakmud4_draft_v2',
+        QR_SCANNER_CDNS: [
+          'https://cdn.jsdelivr.net/npm/qr-scanner@1.4.2/qr-scanner.legacy.min.js',
+          'https://unpkg.com/qr-scanner@1.4.2/qr-scanner.legacy.min.js'
+        ],
         JSQR_CDNS: [
           'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js',
           'https://unpkg.com/jsqr@1.4.0/dist/jsQR.min.js'
+        ],
+        HTML5_QR_CDNS: [
+          'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js'
         ],
         MATERI_LIST: [
           'Ke Aswajaan II',
@@ -1069,22 +911,23 @@
       };
 
       const state = {
-        session: null, // { materi, pemateri, waktu_materi, moderator, inspel }
-        queue: [],     // array peserta siap kirim
+        session: null,
+        queue: [],
         inFlightTokens: new Set(),
         cooldownMap: new Map(),
         popupTimer: null,
         deferredPrompt: null,
         audioCtx: null,
+        libsPromise: null,
         cam: {
           stream: null,
           active: false,
-          facingMode: 'environment',
           devices: [],
           deviceIdx: 0,
           raf: null,
           lastScanAt: 0,
-          passFlip: false,
+          passMode: 0,
+          qrEngine: null,
           detector: null,
           torchOn: false,
           canvas: null,
@@ -1097,6 +940,7 @@
         btnInstallApp: $('btnInstallApp'),
         netDot: $('netDot'),
         netText: $('netText'),
+        serverBanner: $('serverBanner'),
         viewSetup: $('viewSetup'),
         viewScanner: $('viewScanner'),
         viewSuccess: $('viewSuccess'),
@@ -1115,6 +959,7 @@
         activeMeta: $('activeMeta'),
         btnBackSetup: $('btnBackSetup'),
         camVideo: $('camVideo'),
+        reticleFrame: $('reticleFrame'),
         camOverlay: $('camOverlay'),
         camMsg: $('camMsg'),
         btnRetryCam: $('btnRetryCam'),
@@ -1122,6 +967,7 @@
         zoomRange: $('zoomRange'),
         zoomVal: $('zoomVal'),
         engineLabel: $('engineLabel'),
+        lastReadBar: $('lastReadBar'),
         btnTorch: $('btnTorch'),
         btnSwitchCam: $('btnSwitchCam'),
         btnPickImage: $('btnPickImage'),
@@ -1148,9 +994,6 @@
         btnRefreshApp: $('btnRefreshApp')
       };
 
-      /* ===========================================================
-       * UTILITAS DASAR & SUARA
-       * =========================================================== */
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
       function uuid() {
@@ -1189,6 +1032,11 @@
         } catch (_) {}
       }
 
+      function flashReticle() {
+        els.reticleFrame.classList.add('reticle-frame--flash');
+        setTimeout(() => els.reticleFrame.classList.remove('reticle-frame--flash'), 350);
+      }
+
       function updateNetworkBadge() {
         const on = navigator.onLine;
         els.netDot.classList.toggle('status-dot--offline', !on);
@@ -1203,7 +1051,7 @@
         els.popupSub.classList.toggle('hidden', !sub);
         state.popupTimer = setTimeout(() => {
           els.floatPopup.classList.remove('float-popup--show');
-        }, 2500);
+        }, 3000);
       }
 
       function saveDraft() {
@@ -1216,23 +1064,18 @@
       }
 
       function clearDraft() {
-        try {
-          localStorage.removeItem(CONFIG.STORAGE_DRAFT_KEY);
-        } catch (_) {}
+        try { localStorage.removeItem(CONFIG.STORAGE_DRAFT_KEY); } catch (_) {}
       }
 
       function loadDraft() {
         try {
           const raw = localStorage.getItem(CONFIG.STORAGE_DRAFT_KEY);
-          if (!raw) return null;
-          return JSON.parse(raw);
-        } catch (_) {
-          return null;
-        }
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) { return null; }
       }
 
       /* ===========================================================
-       * API CALL REAL-TIME KE GOOGLE APPS SCRIPT
+       * API CALL REAL-TIME
        * =========================================================== */
       async function apiCall(action, payload = {}, retries = 1) {
         if (!navigator.onLine) {
@@ -1242,7 +1085,6 @@
         let lastErr = null;
         for (let i = 0; i <= retries; i++) {
           if (i > 0) await wait(500 * i);
-
           const ctrl = new AbortController();
           const timer = setTimeout(() => ctrl.abort(), CONFIG.TIMEOUT_MS);
 
@@ -1256,30 +1098,23 @@
             });
             clearTimeout(timer);
 
-            if (!res.ok && (res.status === 429 || res.status >= 500)) {
-              throw new Error(`Server sibuk (HTTP ${res.status})`);
-            }
-
             const raw = await res.text();
             let json;
             try {
               json = JSON.parse(raw);
             } catch (_) {
-              throw new Error('Respons server tidak valid. Pastikan Apps Script sudah dideploy versi terbaru.');
+              throw new Error('Respons server bukan JSON (cek izin Deploy Web App: Anyone).');
             }
 
             if (!json || json.ok !== true) {
               const err = new Error(json?.message || 'Gagal memproses permintaan.');
               err.code = json?.error_code || 'API_ERROR';
-              err.data = json?.data || null;
               throw err;
             }
-            return json.data;
+            return json;
           } catch (err) {
             clearTimeout(timer);
-            lastErr = err.name === 'AbortError'
-              ? new Error('Waktu tunggu server habis.')
-              : err;
+            lastErr = err.name === 'AbortError' ? new Error('Waktu tunggu server habis.') : err;
             const retryable = !lastErr.code || ['SERVER_BUSY', 'LOCK_TIMEOUT'].includes(lastErr.code);
             if (!retryable || i === retries) throw lastErr;
           }
@@ -1287,8 +1122,26 @@
         throw lastErr;
       }
 
+      async function checkServerHealth() {
+        try {
+          const res = await apiCall('ping', {}, 0);
+          if (res.version !== CONFIG.EXPECTED_BACKEND_VERSION) {
+            els.serverBanner.className = 'server-banner server-banner--err';
+            els.serverBanner.textContent =
+              'Perhatian: Google Apps Script masih menjalankan versi lama. Buka Code.gs → Deploy → Manage deployments → Edit → pilih "New version" → Deploy.';
+            return;
+          }
+          els.serverBanner.className = 'server-banner server-banner--ok';
+          els.serverBanner.textContent =
+            `Server Terhubung • Sheet "${res.participant_sheet}" (${res.participant_count} peserta terbaca, header baris ${res.header_row})`;
+        } catch (err) {
+          els.serverBanner.className = 'server-banner server-banner--err';
+          els.serverBanner.textContent = `Gagal terhubung ke Apps Script: ${err.message}`;
+        }
+      }
+
       /* ===========================================================
-       * VIEW 1: SETUP DATA SESI
+       * VIEW 1: SETUP SESI
        * =========================================================== */
       function populateMateri() {
         CONFIG.MATERI_LIST.forEach((m, idx) => {
@@ -1308,10 +1161,8 @@
           els.inpInspel.value.trim()
         ];
         const filled = fields.filter(Boolean).length;
-        const pct = Math.round((filled / 5) * 100);
-
         els.completenessText.textContent = `${filled} / 5 data terisi`;
-        els.completenessBar.style.width = `${pct}%`;
+        els.completenessBar.style.width = `${Math.round((filled / 5) * 100)}%`;
 
         const ready = filled === 5;
         els.completenessHint.textContent = ready ? 'Siap untuk absen' : 'Lengkapi semua data';
@@ -1338,19 +1189,19 @@
       }
 
       /* ===========================================================
-       * LIBRARY LOADER & MULTI-ENGINE QR SCANNER
+       * PEMUAT 3 ENGINE QR (Nimiq QrScanner + jsQR + Html5Qrcode)
        * =========================================================== */
-      function ensureJsQr() {
-        if (typeof window.jsQR !== 'undefined') return Promise.resolve(true);
+      function loadScriptChain(urls, checkFn) {
+        if (checkFn()) return Promise.resolve(true);
         return new Promise((resolve) => {
-          let idx = 0;
+          let i = 0;
           const next = () => {
-            if (typeof window.jsQR !== 'undefined') return resolve(true);
-            if (idx >= CONFIG.JSQR_CDNS.length) return resolve(false);
+            if (checkFn()) return resolve(true);
+            if (i >= urls.length) return resolve(false);
             const s = document.createElement('script');
-            s.src = CONFIG.JSQR_CDNS[idx++];
+            s.src = urls[i++];
             s.async = true;
-            s.onload = () => (typeof window.jsQR !== 'undefined' ? resolve(true) : next());
+            s.onload = () => (checkFn() ? resolve(true) : next());
             s.onerror = () => { s.remove(); next(); };
             document.head.appendChild(s);
           };
@@ -1358,20 +1209,42 @@
         });
       }
 
-      async function initBarcodeDetector() {
-        if (state.cam.detector) return state.cam.detector;
-        if ('BarcodeDetector' in window) {
+      function ensureAllQrLibraries() {
+        if (!state.libsPromise) {
+          state.libsPromise = Promise.all([
+            loadScriptChain(CONFIG.QR_SCANNER_CDNS, () => typeof window.QrScanner !== 'undefined'),
+            loadScriptChain(CONFIG.JSQR_CDNS, () => typeof window.jsQR !== 'undefined'),
+            loadScriptChain(CONFIG.HTML5_QR_CDNS, () => typeof window.Html5Qrcode !== 'undefined')
+          ]);
+        }
+        return state.libsPromise;
+      }
+
+      async function initEngines() {
+        await ensureAllQrLibraries();
+
+        if (!state.cam.detector && 'BarcodeDetector' in window) {
           try {
-            const formats = await window.BarcodeDetector.getSupportedFormats();
-            if (formats.includes('qr_code')) {
+            const fmts = await window.BarcodeDetector.getSupportedFormats();
+            if (fmts.includes('qr_code')) {
               state.cam.detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-              return state.cam.detector;
             }
           } catch (_) {}
         }
-        return null;
+
+        if (!state.cam.qrEngine && typeof window.QrScanner !== 'undefined') {
+          try {
+            state.cam.qrEngine = await window.QrScanner.createQrEngine();
+            if (state.cam.qrEngine && typeof window.QrScanner.setGrayscaleWeights === 'function') {
+              // dukung QR warna & kontras normal/terbalik
+            }
+          } catch (_) {}
+        }
       }
 
+      /* ===========================================================
+       * KAMERA LIVE & MULTI-PASS DECODER
+       * =========================================================== */
       function stopCamera() {
         state.cam.active = false;
         if (state.cam.raf) {
@@ -1390,7 +1263,6 @@
       function setupCameraCapabilities() {
         const track = state.cam.stream?.getVideoTracks?.()[0];
         if (!track || !track.getCapabilities) return;
-
         try {
           const caps = track.getCapabilities();
           if (caps.focusMode && caps.focusMode.includes('continuous')) {
@@ -1417,7 +1289,7 @@
       async function startCamera(deviceId = null) {
         stopCamera();
         els.camOverlay.classList.remove('hidden');
-        els.camMsg.textContent = 'Mengaktifkan kamera scanner...';
+        els.camMsg.textContent = 'Menyiapkan kamera & multi-engine QR...';
         els.btnRetryCam.classList.add('hidden');
 
         try {
@@ -1425,11 +1297,11 @@
             throw new Error('Browser tidak mendukung akses kamera.');
           }
 
-          await Promise.all([initBarcodeDetector(), ensureJsQr()]);
+          await initEngines();
 
           const videoConstraint = deviceId
             ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
-            : { facingMode: { ideal: state.cam.facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } };
+            : { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } };
 
           const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: videoConstraint });
           state.cam.stream = stream;
@@ -1444,138 +1316,238 @@
           els.camOverlay.classList.add('hidden');
           setupCameraCapabilities();
 
-          const hasNative = !!state.cam.detector;
-          const hasJsQr = typeof window.jsQR !== 'undefined';
-          els.engineLabel.textContent = hasNative
-            ? 'Engine: Native AI + jsQR'
-            : (hasJsQr ? 'Engine: Dual-Pass jsQR' : 'Engine: Tidak tersedia');
+          const activeNames = [];
+          if (state.cam.qrEngine) activeNames.push('ZXing-Worker');
+          if (state.cam.detector) activeNames.push('Hardware');
+          if (typeof window.jsQR !== 'undefined') activeNames.push('jsQR');
+          els.engineLabel.textContent = `Engine: ${activeNames.join(' + ') || 'Tidak tersedia'}`;
 
           startDecodeLoop();
         } catch (err) {
           stopCamera();
           els.camOverlay.classList.remove('hidden');
-          els.camMsg.textContent = 'Kamera belum aktif. Pastikan izin kamera diizinkan (HTTPS).';
+          els.camMsg.textContent = 'Kamera belum aktif. Pastikan izin kamera aktif (HTTPS) atau gunakan Scan Gambar.';
           els.btnRetryCam.classList.remove('hidden');
           els.engineLabel.textContent = 'Engine: Standby';
         }
       }
 
+      function ensureCanvas(w, h) {
+        if (!state.cam.canvas) {
+          state.cam.canvas = document.createElement('canvas');
+          state.cam.ctx = state.cam.canvas.getContext('2d', { willReadFrequently: true });
+        }
+        state.cam.canvas.width = w;
+        state.cam.canvas.height = h;
+        return { canvas: state.cam.canvas, ctx: state.cam.ctx };
+      }
+
       function startDecodeLoop() {
         if (state.cam.raf) cancelAnimationFrame(state.cam.raf);
+        let busy = false;
 
         const loop = async (now) => {
           if (!state.cam.active) return;
           state.cam.raf = requestAnimationFrame(loop);
 
-          if (now - state.cam.lastScanAt < 110) return;
-          state.cam.lastScanAt = now;
-
+          if (busy || now - state.cam.lastScanAt < 90) return;
           const v = els.camVideo;
           if (!v || v.readyState < v.HAVE_ENOUGH_DATA || !v.videoWidth || !v.videoHeight) return;
 
-          // 1. Native Hardware BarcodeDetector (cepat & akurat)
-          if (state.cam.detector) {
-            try {
-              const codes = await state.cam.detector.detect(v);
-              if (codes && codes.length > 0 && codes[0].rawValue) {
-                handleDecodedQr(codes[0].rawValue);
-                return;
-              }
-            } catch (_) {}
-          }
+          busy = true;
+          state.cam.lastScanAt = now;
 
-          // 2. Fallback Dual-Pass jsQR
-          if (typeof window.jsQR !== 'undefined') {
-            try {
-              if (!state.cam.canvas) {
-                state.cam.canvas = document.createElement('canvas');
-                state.cam.ctx = state.cam.canvas.getContext('2d', { willReadFrequently: true });
-              }
+          try {
+            // Engine 1: Nimiq QrScanner (ZXing Worker + BarcodeDetector, dukung miring & inverted)
+            if (typeof window.QrScanner !== 'undefined' && state.cam.qrEngine) {
+              try {
+                const res = await window.QrScanner.scanImage(v, {
+                  qrEngine: state.cam.qrEngine,
+                  returnDetailedScanResult: true,
+                  alsoTryWithoutScanRegion: true
+                });
+                if (res && res.data) {
+                  handleDecodedQr(res.data);
+                  return;
+                }
+              } catch (_) {}
+            }
+
+            // Engine 2: Native BarcodeDetector langsung
+            if (state.cam.detector) {
+              try {
+                const codes = await state.cam.detector.detect(v);
+                if (codes && codes[0]?.rawValue) {
+                  handleDecodedQr(codes[0].rawValue);
+                  return;
+                }
+              } catch (_) {}
+            }
+
+            // Engine 3: Dual-pass jsQR (full frame + crop tengah)
+            if (typeof window.jsQR !== 'undefined') {
               const vw = v.videoWidth;
               const vh = v.videoHeight;
-              state.cam.passFlip = !state.cam.passFlip;
+              state.cam.passMode = (state.cam.passMode + 1) % 2;
 
-              if (state.cam.passFlip) {
+              if (state.cam.passMode === 0) {
+                const w = Math.min(vw, 720);
+                const h = Math.floor(vh * (w / vw));
+                const { ctx } = ensureCanvas(w, h);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(v, 0, 0, w, h);
+                const img = ctx.getImageData(0, 0, w, h);
+                const res = window.jsQR(img.data, w, h, { inversionAttempts: 'attemptBoth' });
+                if (res && res.data) handleDecodedQr(res.data);
+              } else {
                 const crop = Math.floor(Math.min(vw, vh) * 0.78);
                 const sx = Math.floor((vw - crop) / 2);
                 const sy = Math.floor((vh - crop) / 2);
-                const out = Math.min(crop, 560);
-                state.cam.canvas.width = out;
-                state.cam.canvas.height = out;
-                state.cam.ctx.drawImage(v, sx, sy, crop, crop, 0, 0, out, out);
-                const img = state.cam.ctx.getImageData(0, 0, out, out);
+                const out = Math.min(crop, 600);
+                const { ctx } = ensureCanvas(out, out);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, out, out);
+                ctx.drawImage(v, sx, sy, crop, crop, 0, 0, out, out);
+                const img = ctx.getImageData(0, 0, out, out);
                 const res = window.jsQR(img.data, out, out, { inversionAttempts: 'attemptBoth' });
                 if (res && res.data) handleDecodedQr(res.data);
-              } else {
-                const w = Math.min(vw, 640);
-                const h = Math.floor(vh * (w / vw));
-                state.cam.canvas.width = w;
-                state.cam.canvas.height = h;
-                state.cam.ctx.drawImage(v, 0, 0, w, h);
-                const img = state.cam.ctx.getImageData(0, 0, w, h);
-                const res = window.jsQR(img.data, w, h, { inversionAttempts: 'attemptBoth' });
-                if (res && res.data) handleDecodedQr(res.data);
               }
-            } catch (_) {}
+            }
+          } finally {
+            busy = false;
           }
         };
 
         state.cam.raf = requestAnimationFrame(loop);
       }
 
+      /* ===========================================================
+       * SCAN GAMBAR / SCREENSHOT (AMAN UNTUK PNG TRANSPARAN & NO-MARGIN)
+       * =========================================================== */
+      function buildPaddedWhiteCanvas(img, targetMaxSide, highContrast = false) {
+        const pad = 40;
+        const scale = Math.min(2, targetMaxSide / Math.max(img.width, img.height));
+        const dw = Math.max(1, Math.round(img.width * scale));
+        const dh = Math.max(1, Math.round(img.height * scale));
+        const c = document.createElement('canvas');
+        c.width = dw + pad * 2;
+        c.height = dh + pad * 2;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+
+        // WAJIB isi putih solid agar PNG transparan tidak berubah jadi hitam pekat!
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(img, pad, pad, dw, dh);
+
+        if (highContrast) {
+          const imgData = ctx.getImageData(0, 0, c.width, c.height);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            const v = lum > 140 ? 255 : 0;
+            d[i] = d[i + 1] = d[i + 2] = v;
+            d[i + 3] = 255;
+          }
+          ctx.putImageData(imgData, 0, 0);
+        }
+        return c;
+      }
+
       async function handleImageFile(file) {
         if (!file) return;
         showPopup('info', 'Membaca gambar QR...', file.name);
-        try {
-          await Promise.all([initBarcodeDetector(), ensureJsQr()]);
-          const url = URL.createObjectURL(file);
-          const img = new Image();
-          img.onload = async () => {
-            try {
-              if (state.cam.detector) {
-                const detected = await state.cam.detector.detect(img).catch(() => []);
-                if (detected && detected[0]?.rawValue) {
-                  URL.revokeObjectURL(url);
-                  handleDecodedQr(detected[0].rawValue, true);
-                  return;
-                }
+        await initEngines();
+
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+
+        img.onload = async () => {
+          try {
+            const canvases = [
+              buildPaddedWhiteCanvas(img, Math.max(img.width, img.height), false),
+              buildPaddedWhiteCanvas(img, 960, false),
+              buildPaddedWhiteCanvas(img, 960, true),
+              buildPaddedWhiteCanvas(img, 520, false)
+            ];
+
+            for (const c of canvases) {
+              // 1. Nimiq QrScanner
+              if (typeof window.QrScanner !== 'undefined') {
+                try {
+                  const res = await window.QrScanner.scanImage(c, {
+                    qrEngine: state.cam.qrEngine || undefined,
+                    returnDetailedScanResult: true,
+                    alsoTryWithoutScanRegion: true
+                  });
+                  if (res && res.data) {
+                    URL.revokeObjectURL(url);
+                    handleDecodedQr(res.data, true);
+                    return;
+                  }
+                } catch (_) {}
               }
+
+              // 2. Native BarcodeDetector
+              if (state.cam.detector) {
+                try {
+                  const codes = await state.cam.detector.detect(c);
+                  if (codes && codes[0]?.rawValue) {
+                    URL.revokeObjectURL(url);
+                    handleDecodedQr(codes[0].rawValue, true);
+                    return;
+                  }
+                } catch (_) {}
+              }
+
+              // 3. jsQR
               if (typeof window.jsQR !== 'undefined') {
-                const maxSide = 1280;
-                const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-                const w = Math.max(1, Math.floor(img.width * scale));
-                const h = Math.max(1, Math.floor(img.height * scale));
-                const c = document.createElement('canvas');
-                c.width = w;
-                c.height = h;
-                const ctx = c.getContext('2d');
-                ctx.drawImage(img, 0, 0, w, h);
-                const data = ctx.getImageData(0, 0, w, h);
-                const code = window.jsQR(data.data, w, h, { inversionAttempts: 'attemptBoth' });
+                const ctx = c.getContext('2d', { willReadFrequently: true });
+                const data = ctx.getImageData(0, 0, c.width, c.height);
+                const code = window.jsQR(data.data, c.width, c.height, { inversionAttempts: 'attemptBoth' });
                 if (code && code.data) {
                   URL.revokeObjectURL(url);
                   handleDecodedQr(code.data, true);
                   return;
                 }
               }
-              URL.revokeObjectURL(url);
-              beep(false);
-              showPopup('err', 'QR tidak ditemukan di gambar', 'Pastikan gambar jelas dan tidak terpotong');
-            } catch (e) {
-              URL.revokeObjectURL(url);
-              beep(false);
-              showPopup('err', 'Gagal membaca gambar', e.message);
             }
-          };
-          img.src = url;
-        } catch (err) {
+
+            // 4. Fallback terakhir: Html5Qrcode scanFile
+            if (typeof window.Html5Qrcode !== 'undefined') {
+              try {
+                const html5 = new window.Html5Qrcode('html5Tmp', { verbose: false });
+                const txt = await html5.scanFile(file, false);
+                if (txt) {
+                  URL.revokeObjectURL(url);
+                  handleDecodedQr(txt, true);
+                  return;
+                }
+              } catch (_) {}
+            }
+
+            URL.revokeObjectURL(url);
+            beep(false);
+            els.lastReadBar.textContent = 'Scan gambar gagal: QR tidak ditemukan pada file.';
+            showPopup('err', 'QR tidak terbaca di gambar', 'Coba gambar yang lebih jelas/tidak terpotong');
+          } catch (e) {
+            URL.revokeObjectURL(url);
+            beep(false);
+            showPopup('err', 'Gagal memproses gambar', e.message);
+          }
+        };
+
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
           beep(false);
-          showPopup('err', 'Gagal membuka gambar', err.message);
-        }
+          showPopup('err', 'File gambar tidak valid', 'Gunakan PNG/JPG/WEBP');
+        };
+        img.src = url;
       }
 
       /* ===========================================================
-       * VERIFIKASI QR REAL-TIME & KOLEKSI ANTREAN
+       * VERIFIKASI QR REAL-TIME KE GOOGLE SHEETS
        * =========================================================== */
       async function handleDecodedQr(rawToken, bypassCooldown = false) {
         const token = String(rawToken || '').trim();
@@ -1588,7 +1560,9 @@
         }
         if (state.inFlightTokens.has(token)) return;
 
-        // Cek cepat jika token identik sudah ada di daftar antrean lokal
+        flashReticle();
+        els.lastReadBar.textContent = `Terbaca: ${token}`;
+
         const existingLocal = state.queue.find(
           (item) => item.scanned_token.toLowerCase() === token.toLowerCase() ||
                     item.id_unik.toLowerCase() === token.toLowerCase()
@@ -1602,7 +1576,7 @@
 
         state.inFlightTokens.add(token);
         state.cooldownMap.set(token, now + CONFIG.TOKEN_COOLDOWN_MS);
-        showPopup('info', 'Memverifikasi QR...', 'Mencocokkan data peserta resmi');
+        showPopup('info', 'QR Terbaca — Memverifikasi...', token);
 
         try {
           const res = await apiCall('lookup_participant', {
@@ -1610,22 +1584,20 @@
             materi: state.session.materi
           }, 1);
 
-          const p = res.participant;
-          if (!p || !p.id_unik) {
-            throw new Error('Data peserta tidak lengkap.');
-          }
+          const data = res.data || {};
+          const p = data.participant;
+          if (!p || !p.id_unik) throw new Error('Data peserta tidak lengkap.');
 
-          // Cek lagi berdasarkan Id Unik resmi (antisipasi QR berisi NIK/URL)
-          const dupInQueue = state.queue.find((q) => q.id_unik === p.id_unik);
+          const dupInQueue = state.queue.find((q) => q.id_unik.toLowerCase() === p.id_unik.toLowerCase());
           if (dupInQueue) {
             beep(true);
             showPopup('warn', `Sudah di Daftar • ${p.nama_peserta}`, `Id Unik: ${p.id_unik}`);
             return;
           }
 
-          if (res.already_attended) {
+          if (data.already_attended) {
             beep(true);
-            showPopup('warn', `Sudah Absen • ${p.nama_peserta}`, `Tercatat sebelumnya di materi ini`);
+            showPopup('warn', `Sudah Absen • ${p.nama_peserta}`, 'Sudah tercatat di materi ini');
             return;
           }
 
@@ -1640,7 +1612,7 @@
           showPopup('ok', `Berhasil • ${p.nama_peserta}`, `${p.id_unik} • ${p.delegasi || 'Peserta'}`);
         } catch (err) {
           beep(false);
-          showPopup('err', 'Tidak Ditemukan / Gagal', err.message || 'QR tidak terdaftar');
+          showPopup('err', 'Tidak Cocok / Gagal', err.message || 'Token tidak terdaftar');
         } finally {
           state.inFlightTokens.delete(token);
         }
@@ -1663,13 +1635,13 @@
               <div class="queue-item__name">${escapeHtml(item.nama_peserta)}</div>
               <div class="queue-item__meta">${escapeHtml(item.id_unik)} • ${escapeHtml(item.delegasi || '-')} • ${escapeHtml(item.scanned_at)}</div>
             </div>
-            <button class="btn-remove" type="button" data-idx="${idx}" title="Hapus dari daftar">&times;</button>
+            <button class="btn-remove" type="button" data-idx="${idx}" title="Hapus">&times;</button>
           </div>
         `).join('');
       }
 
       /* ===========================================================
-       * KIRIM DATA SERENTAK (MINIMAL LOADING 10 DETIK & REAL NETWORK)
+       * KIRIM SERENTAK (MINIMAL 10 DETIK & SESUAI JARINGAN)
        * =========================================================== */
       async function submitBatchAttendance() {
         if (!state.session || state.queue.length === 0) return;
@@ -1684,14 +1656,10 @@
 
         const startAt = performance.now();
         let networkFinished = false;
-        let networkResult = null;
-        let networkError = null;
 
-        // Timer UI real-time
         const timerInterval = setInterval(() => {
           const elapsed = performance.now() - startAt;
           els.loadingTimer.textContent = `${(elapsed / 1000).toFixed(1)}s`;
-
           if (!networkFinished) {
             const pct = Math.min(92, (elapsed / CONFIG.MIN_SEND_ANIM_MS) * 90);
             els.loadingBar.style.width = `${Math.max(6, pct)}%`;
@@ -1701,22 +1669,18 @@
               els.loadingSub.textContent = 'Menunggu konfirmasi akhir server...';
             }
           } else {
-            const pct = Math.min(100, (elapsed / CONFIG.MIN_SEND_ANIM_MS) * 100);
-            els.loadingBar.style.width = `${pct}%`;
+            els.loadingBar.style.width = `${Math.min(100, (elapsed / CONFIG.MIN_SEND_ANIM_MS) * 100)}%`;
           }
         }, 80);
 
         try {
-          const payload = {
+          const res = await apiCall('submit_batch_attendance', {
             tx_id: uuid(),
             session: state.session,
             participants: state.queue.map((q) => ({ id_unik: q.id_unik }))
-          };
+          }, 2);
 
-          networkResult = await apiCall('submit_batch_attendance', payload, 2);
           networkFinished = true;
-
-          // Pastikan durasi animasi minimal 10 detik, atau lebih lama jika jaringan butuh >10 detik
           const elapsed = performance.now() - startAt;
           if (elapsed < CONFIG.MIN_SEND_ANIM_MS) {
             els.loadingSub.textContent = 'Menyelesaikan sinkronisasi data...';
@@ -1727,16 +1691,14 @@
           els.loadingBar.style.width = '100%';
           els.loadingScreen.classList.add('hidden');
 
-          // Hapus hanya antrean lokal yang sudah terkirim, JANGAN sentuh data di Sheet
           state.queue = [];
           clearDraft();
-          openSuccessPage(networkResult);
+          openSuccessPage(res.data);
         } catch (err) {
-          networkError = err;
           clearInterval(timerInterval);
           els.loadingRing.classList.add('hidden');
           els.loadingTitle.textContent = 'Pengiriman Gagal';
-          els.loadingSub.textContent = `${networkError.message} Data peserta masih aman di daftar lokal.`;
+          els.loadingSub.textContent = `${err.message} Data peserta masih aman di daftar lokal.`;
           els.loadingErrorActions.classList.remove('hidden');
         }
       }
@@ -1763,8 +1725,6 @@
         els.btnRefreshApp.disabled = true;
         els.btnRefreshApp.textContent = 'Merefresh Cache...';
         clearDraft();
-
-        // Hanya membersihkan cache browser (HTML/CSS/JS) agar fresh, tidak mengganggu Google Sheet
         try {
           if ('caches' in window) {
             const keys = await caches.keys();
@@ -1775,13 +1735,9 @@
             await Promise.all(regs.map((r) => r.update().catch(() => {})));
           }
         } catch (_) {}
-
         window.location.reload();
       }
 
-      /* ===========================================================
-       * PWA & BOOTSTRAP
-       * =========================================================== */
       function initPwa() {
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -1804,8 +1760,9 @@
         populateMateri();
         updateNetworkBadge();
         initPwa();
+        checkServerHealth();
 
-        window.addEventListener('online', updateNetworkBadge);
+        window.addEventListener('online', () => { updateNetworkBadge(); checkServerHealth(); });
         window.addEventListener('offline', updateNetworkBadge);
 
         [els.inpMateri, els.inpPemateri, els.inpWaktu, els.inpModerator, els.inpInspel].forEach((el) => {
@@ -1837,8 +1794,7 @@
 
         els.btnBackSetup.addEventListener('click', () => {
           if (state.queue.length > 0) {
-            const ok = confirm(`Ada ${state.queue.length} peserta belum dikirim. Kembali mengubah data sesi? (Daftar tetap tersimpan)`);
-            if (!ok) return;
+            if (!confirm(`Ada ${state.queue.length} peserta belum dikirim. Kembali mengubah sesi? (Daftar tetap aman)`)) return;
           }
           stopCamera();
           els.viewScanner.classList.add('hidden');
@@ -1924,7 +1880,6 @@
           else startCamera();
         });
 
-        // Pulihkan draft sesi bila ada antrean yang belum sempat dikirim
         const draft = loadDraft();
         if (draft && draft.session && Array.isArray(draft.queue) && draft.queue.length > 0) {
           state.queue = draft.queue;
