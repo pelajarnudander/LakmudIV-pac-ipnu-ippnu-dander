@@ -445,7 +445,7 @@
     .last-read-bar {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
-      color: #94A3B8;
+      color: #E2E8F0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -517,27 +517,27 @@
     }
 
     .float-popup__body {
-      padding: 13px 18px;
+      padding: 14px 18px;
       border-radius: 16px;
-      font-size: 13.5px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 800;
       display: flex;
       align-items: center;
       gap: 11px;
       box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.45);
     }
 
-    .float-popup--ok .float-popup__body { background: rgba(236, 253, 245, 0.95); color: #065F46; border-color: rgba(16, 185, 129, 0.35); }
-    .float-popup--warn .float-popup__body { background: rgba(255, 251, 235, 0.95); color: #92400E; border-color: rgba(245, 158, 11, 0.35); }
-    .float-popup--err .float-popup__body { background: rgba(254, 242, 242, 0.95); color: #991B1B; border-color: rgba(244, 63, 94, 0.35); }
-    .float-popup--info .float-popup__body { background: rgba(238, 242, 255, 0.95); color: #3730A3; border-color: rgba(99, 102, 241, 0.35); }
+    .float-popup--ok .float-popup__body { background: rgba(236, 253, 245, 0.96); color: #065F46; border-color: rgba(16, 185, 129, 0.38); }
+    .float-popup--warn .float-popup__body { background: rgba(255, 251, 235, 0.96); color: #92400E; border-color: rgba(245, 158, 11, 0.38); }
+    .float-popup--err .float-popup__body { background: rgba(254, 242, 242, 0.96); color: #991B1B; border-color: rgba(244, 63, 94, 0.38); }
+    .float-popup--info .float-popup__body { background: rgba(238, 242, 255, 0.96); color: #3730A3; border-color: rgba(99, 102, 241, 0.38); }
 
-    .popup-dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .popup-dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
     .popup-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .popup-sub { font-size: 11.5px; font-weight: 500; opacity: 0.9; word-break: break-word; }
+    .popup-sub { font-size: 12px; font-weight: 600; opacity: 0.9; word-break: break-word; }
 
     .queue-card {
       background: var(--surface);
@@ -587,7 +587,7 @@
       animation: fadeUp 0.22s ease;
     }
 
-    .queue-item__name { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .queue-item__name { font-size: 14px; font-weight: 700; color: var(--ink); }
     .queue-item__meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
 
     .btn-remove {
@@ -689,61 +689,63 @@
       </div>
     </header>
 
-    <div id="serverBanner" class="server-banner">Memeriksa koneksi database Google Sheets...</div>
-
     <!-- VIEW 1: PENGISIAN DATA SESI & MATERI -->
-    <section id="viewSetup" class="card">
-      <div class="card-head">
-        <div class="card-head__eyebrow">Langkah 1 • Konfigurasi Materi</div>
-        <h1 class="card-head__title">Data Sesi Absensi</h1>
-        <p class="card-head__desc">Lengkapi seluruh data sesi materi di bawah ini. Setiap materi akan tersimpan pada lembar absensi masing-masing.</p>
+    <section id="viewSetup" style="display:flex;flex-direction:column;gap:14px;">
+      <div id="serverBanner" class="server-banner">Memeriksa koneksi database Google Sheets...</div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head__eyebrow">Langkah 1 • Konfigurasi Materi</div>
+          <h1 class="card-head__title">Data Sesi Absensi</h1>
+          <p class="card-head__desc">Lengkapi seluruh data sesi materi di bawah ini. Setiap materi akan tersimpan pada lembar absensi masing-masing.</p>
+        </div>
+
+        <form id="setupForm" class="form-grid" novalidate>
+          <div class="field">
+            <label class="field__label" for="inpMateri">Materi</label>
+            <select id="inpMateri" class="control" required>
+              <option value="">— Pilih Materi LAKMUD IV —</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="inpPemateri">Pemateri</label>
+            <input id="inpPemateri" class="control" type="text" placeholder="Nama lengkap pemateri" required />
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="inpWaktu">
+              <span>Waktu Materi</span>
+              <button id="btnNowTime" class="field__hint" type="button">Gunakan Waktu Sekarang</button>
+            </label>
+            <input id="inpWaktu" class="control" type="text" placeholder="Contoh: 08:00 - 09:30 WIB" required />
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="inpModerator">Moderator</label>
+            <input id="inpModerator" class="control" type="text" placeholder="Nama moderator" required />
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="inpInspel">Inspel</label>
+            <input id="inpInspel" class="control" type="text" placeholder="Nama inspel" required />
+          </div>
+
+          <div class="setup-footer">
+            <div class="completeness">
+              <span id="completenessText">0 / 5 data terisi</span>
+              <span id="completenessHint">Lengkapi semua data</span>
+            </div>
+            <div class="progress-track">
+              <div id="completenessBar" class="progress-fill"></div>
+            </div>
+
+            <button id="btnStartAbsen" class="btn btn--primary hidden" type="submit">
+              Absen Sekarang
+            </button>
+          </div>
+        </form>
       </div>
-
-      <form id="setupForm" class="form-grid" novalidate>
-        <div class="field">
-          <label class="field__label" for="inpMateri">Materi</label>
-          <select id="inpMateri" class="control" required>
-            <option value="">— Pilih Materi LAKMUD IV —</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label class="field__label" for="inpPemateri">Pemateri</label>
-          <input id="inpPemateri" class="control" type="text" placeholder="Nama lengkap pemateri" required />
-        </div>
-
-        <div class="field">
-          <label class="field__label" for="inpWaktu">
-            <span>Waktu Materi</span>
-            <button id="btnNowTime" class="field__hint" type="button">Gunakan Waktu Sekarang</button>
-          </label>
-          <input id="inpWaktu" class="control" type="text" placeholder="Contoh: 08:00 - 09:30 WIB" required />
-        </div>
-
-        <div class="field">
-          <label class="field__label" for="inpModerator">Moderator</label>
-          <input id="inpModerator" class="control" type="text" placeholder="Nama moderator" required />
-        </div>
-
-        <div class="field">
-          <label class="field__label" for="inpInspel">Inspel</label>
-          <input id="inpInspel" class="control" type="text" placeholder="Nama inspel" required />
-        </div>
-
-        <div class="setup-footer">
-          <div class="completeness">
-            <span id="completenessText">0 / 5 data terisi</span>
-            <span id="completenessHint">Lengkapi semua data</span>
-          </div>
-          <div class="progress-track">
-            <div id="completenessBar" class="progress-fill"></div>
-          </div>
-
-          <button id="btnStartAbsen" class="btn btn--primary hidden" type="submit">
-            Absen Sekarang
-          </button>
-        </div>
-      </form>
     </section>
 
     <!-- VIEW 2: SCAN QR & KOLEKSI PESERTA -->
@@ -787,11 +789,11 @@
               <button id="btnPickImage" class="tool-chip" type="button">Scan Gambar</button>
             </div>
           </div>
-          <div id="lastReadBar" class="last-read-bar">Siap memindai QR (layar HP/laptop, kartu, gambar)...</div>
+          <div id="lastReadBar" class="last-read-bar">Siap memindai QR ID Card peserta...</div>
         </div>
 
         <form id="manualForm" class="manual-row" novalidate>
-          <input id="manualInput" class="control" type="text" autocomplete="off" placeholder="Ketik Token / Id Unik / NIK..." required />
+          <input id="manualInput" class="control" type="text" autocomplete="off" placeholder="Ketik ID / Token / NIK manual..." required />
           <button class="btn btn--dark" type="submit">Cek</button>
         </form>
         <input id="fileInput" type="file" accept="image/*" class="hidden" />
@@ -806,7 +808,7 @@
         </div>
 
         <div id="queueEmpty" class="queue-empty">
-          Belum ada peserta dipindai. Arahkan kamera ke QR peserta atau pilih Scan Gambar.
+          Belum ada peserta dipindai. Arahkan kamera ke QR peserta untuk memunculkan nama &amp; mengumpulkan absen.
         </div>
 
         <div id="queueList" class="queue-list hidden"></div>
@@ -846,7 +848,7 @@
     </div>
   </div>
 
-  <!-- Animasi Loading Minimal Pengiriman -->
+  <!-- Animasi Loading Minimal Pengiriman (min. 10 detik & sesuai jaringan) -->
   <div id="loadingScreen" class="loading-screen hidden" role="dialog" aria-modal="true">
     <div class="loading-minimal">
       <svg id="loadingRing" class="orbital-ring" viewBox="0 0 50 50">
@@ -873,11 +875,11 @@
 
       const CONFIG = {
         API_URL: 'https://script.google.com/macros/s/AKfycbz9VCx0mwzio7t7K1yHQ-RwVlC2GvFjcPAa3M9ROWjOSh5QGu6xvemyTq1QP4fGJsFeyg/exec',
-        EXPECTED_BACKEND_VERSION: 'lakmud4-v2',
+        EXPECTED_BACKEND_VERSION: 'lakmud4-v4',
         TIMEOUT_MS: 25000,
         MIN_SEND_ANIM_MS: 10000,
-        TOKEN_COOLDOWN_MS: 2400,
-        STORAGE_DRAFT_KEY: 'lakmud4_draft_v2',
+        TOKEN_COOLDOWN_MS: 2500,
+        STORAGE_DRAFT_KEY: 'lakmud4_draft_v4',
         QR_SCANNER_CDNS: [
           'https://cdn.jsdelivr.net/npm/qr-scanner@1.4.2/qr-scanner.legacy.min.js',
           'https://unpkg.com/qr-scanner@1.4.2/qr-scanner.legacy.min.js'
@@ -1043,15 +1045,17 @@
         els.netText.textContent = on ? 'Online' : 'Offline';
       }
 
-      function showPopup(type, title, sub = '') {
+      function showPopup(type, title, sub = '', durationMs = 3200) {
         clearTimeout(state.popupTimer);
         els.floatPopup.className = `float-popup float-popup--${type} float-popup--show`;
         els.popupTitle.textContent = title;
         els.popupSub.textContent = sub;
         els.popupSub.classList.toggle('hidden', !sub);
-        state.popupTimer = setTimeout(() => {
-          els.floatPopup.classList.remove('float-popup--show');
-        }, 3000);
+        if (durationMs > 0) {
+          state.popupTimer = setTimeout(() => {
+            els.floatPopup.classList.remove('float-popup--show');
+          }, durationMs);
+        }
       }
 
       function saveDraft() {
@@ -1128,12 +1132,12 @@
           if (res.version !== CONFIG.EXPECTED_BACKEND_VERSION) {
             els.serverBanner.className = 'server-banner server-banner--err';
             els.serverBanner.textContent =
-              'Perhatian: Google Apps Script masih menjalankan versi lama. Buka Code.gs → Deploy → Manage deployments → Edit → pilih "New version" → Deploy.';
+              'Apps Script belum di-update ke versi terbaru. Buka Code.gs → Deploy → Manage deployments → Edit → pilih "New version" → Deploy.';
             return;
           }
           els.serverBanner.className = 'server-banner server-banner--ok';
           els.serverBanner.textContent =
-            `Server Terhubung • Sheet "${res.participant_sheet}" (${res.participant_count} peserta terbaca, header baris ${res.header_row})`;
+            `Server Siap • Sheet "${res.participant_sheet}" (${res.participant_count} peserta terbaca)`;
         } catch (err) {
           els.serverBanner.className = 'server-banner server-banner--err';
           els.serverBanner.textContent = `Gagal terhubung ke Apps Script: ${err.message}`;
@@ -1189,7 +1193,7 @@
       }
 
       /* ===========================================================
-       * PEMUAT 3 ENGINE QR (Nimiq QrScanner + jsQR + Html5Qrcode)
+       * PEMUAT 3 ENGINE QR
        * =========================================================== */
       function loadScriptChain(urls, checkFn) {
         if (checkFn()) return Promise.resolve(true);
@@ -1235,9 +1239,6 @@
         if (!state.cam.qrEngine && typeof window.QrScanner !== 'undefined') {
           try {
             state.cam.qrEngine = await window.QrScanner.createQrEngine();
-            if (state.cam.qrEngine && typeof window.QrScanner.setGrayscaleWeights === 'function') {
-              // dukung QR warna & kontras normal/terbalik
-            }
           } catch (_) {}
         }
       }
@@ -1358,7 +1359,6 @@
           state.cam.lastScanAt = now;
 
           try {
-            // Engine 1: Nimiq QrScanner (ZXing Worker + BarcodeDetector, dukung miring & inverted)
             if (typeof window.QrScanner !== 'undefined' && state.cam.qrEngine) {
               try {
                 const res = await window.QrScanner.scanImage(v, {
@@ -1373,7 +1373,6 @@
               } catch (_) {}
             }
 
-            // Engine 2: Native BarcodeDetector langsung
             if (state.cam.detector) {
               try {
                 const codes = await state.cam.detector.detect(v);
@@ -1384,7 +1383,6 @@
               } catch (_) {}
             }
 
-            // Engine 3: Dual-pass jsQR (full frame + crop tengah)
             if (typeof window.jsQR !== 'undefined') {
               const vw = v.videoWidth;
               const vh = v.videoHeight;
@@ -1423,7 +1421,7 @@
       }
 
       /* ===========================================================
-       * SCAN GAMBAR / SCREENSHOT (AMAN UNTUK PNG TRANSPARAN & NO-MARGIN)
+       * SCAN GAMBAR / SCREENSHOT (AMAN UNTUK PNG TRANSPARAN)
        * =========================================================== */
       function buildPaddedWhiteCanvas(img, targetMaxSide, highContrast = false) {
         const pad = 40;
@@ -1435,7 +1433,6 @@
         c.height = dh + pad * 2;
         const ctx = c.getContext('2d', { willReadFrequently: true });
 
-        // WAJIB isi putih solid agar PNG transparan tidak berubah jadi hitam pekat!
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, c.width, c.height);
         ctx.imageSmoothingEnabled = false;
@@ -1457,7 +1454,7 @@
 
       async function handleImageFile(file) {
         if (!file) return;
-        showPopup('info', 'Membaca gambar QR...', file.name);
+        showPopup('info', 'Membaca gambar QR...', file.name, 0);
         await initEngines();
 
         const url = URL.createObjectURL(file);
@@ -1473,7 +1470,6 @@
             ];
 
             for (const c of canvases) {
-              // 1. Nimiq QrScanner
               if (typeof window.QrScanner !== 'undefined') {
                 try {
                   const res = await window.QrScanner.scanImage(c, {
@@ -1489,7 +1485,6 @@
                 } catch (_) {}
               }
 
-              // 2. Native BarcodeDetector
               if (state.cam.detector) {
                 try {
                   const codes = await state.cam.detector.detect(c);
@@ -1501,7 +1496,6 @@
                 } catch (_) {}
               }
 
-              // 3. jsQR
               if (typeof window.jsQR !== 'undefined') {
                 const ctx = c.getContext('2d', { willReadFrequently: true });
                 const data = ctx.getImageData(0, 0, c.width, c.height);
@@ -1514,7 +1508,6 @@
               }
             }
 
-            // 4. Fallback terakhir: Html5Qrcode scanFile
             if (typeof window.Html5Qrcode !== 'undefined') {
               try {
                 const html5 = new window.Html5Qrcode('html5Tmp', { verbose: false });
@@ -1529,7 +1522,7 @@
 
             URL.revokeObjectURL(url);
             beep(false);
-            els.lastReadBar.textContent = 'Scan gambar gagal: QR tidak ditemukan pada file.';
+            els.lastReadBar.textContent = 'Scan gambar gagal: QR tidak ditemukan.';
             showPopup('err', 'QR tidak terbaca di gambar', 'Coba gambar yang lebih jelas/tidak terpotong');
           } catch (e) {
             URL.revokeObjectURL(url);
@@ -1547,36 +1540,49 @@
       }
 
       /* ===========================================================
-       * VERIFIKASI QR REAL-TIME KE GOOGLE SHEETS
+       * EKSTRAKSI ID & VERIFIKASI LANGSUNG KE NAMA PESERTA
        * =========================================================== */
+      function extractDisplayId(raw) {
+        const s = String(raw || '').trim();
+        if (/^https?:\/\//i.test(s)) {
+          const m = s.match(/[?&](?:id|id_unik|id_peserta|token|qr_token|kode|nik|uid|peserta)=([^&#]+)/i);
+          if (m && m[1]) {
+            try { return decodeURIComponent(m[1]).trim(); } catch (_) { return m[1].trim(); }
+          }
+        }
+        return s;
+      }
+
       async function handleDecodedQr(rawToken, bypassCooldown = false) {
         const token = String(rawToken || '').trim();
         if (!token || !state.session) return;
 
+        const displayId = extractDisplayId(token);
         const now = Date.now();
         if (!bypassCooldown) {
-          const until = state.cooldownMap.get(token) || 0;
+          const until = state.cooldownMap.get(displayId.toLowerCase()) || 0;
           if (now < until) return;
         }
-        if (state.inFlightTokens.has(token)) return;
+        if (state.inFlightTokens.has(displayId.toLowerCase())) return;
 
         flashReticle();
-        els.lastReadBar.textContent = `Terbaca: ${token}`;
+        els.lastReadBar.textContent = `Memeriksa ID: ${displayId}...`;
 
         const existingLocal = state.queue.find(
           (item) => item.scanned_token.toLowerCase() === token.toLowerCase() ||
-                    item.id_unik.toLowerCase() === token.toLowerCase()
+                    item.id_unik.toLowerCase() === displayId.toLowerCase()
         );
         if (existingLocal) {
-          state.cooldownMap.set(token, now + CONFIG.TOKEN_COOLDOWN_MS);
+          state.cooldownMap.set(displayId.toLowerCase(), now + CONFIG.TOKEN_COOLDOWN_MS);
           beep(true);
-          showPopup('warn', `Sudah di Daftar • ${existingLocal.nama_peserta}`, `Id Unik: ${existingLocal.id_unik}`);
+          els.lastReadBar.textContent = `Sudah di daftar: ${existingLocal.nama_peserta}`;
+          showPopup('warn', `${existingLocal.nama_peserta} (Sudah di Daftar)`, `Id Unik: ${existingLocal.id_unik}`);
           return;
         }
 
-        state.inFlightTokens.add(token);
-        state.cooldownMap.set(token, now + CONFIG.TOKEN_COOLDOWN_MS);
-        showPopup('info', 'QR Terbaca — Memverifikasi...', token);
+        state.inFlightTokens.add(displayId.toLowerCase());
+        state.cooldownMap.set(displayId.toLowerCase(), now + CONFIG.TOKEN_COOLDOWN_MS);
+        showPopup('info', 'Mencari Data Peserta...', `ID Kartu: ${displayId}`, 0);
 
         try {
           const res = await apiCall('lookup_participant', {
@@ -1591,13 +1597,15 @@
           const dupInQueue = state.queue.find((q) => q.id_unik.toLowerCase() === p.id_unik.toLowerCase());
           if (dupInQueue) {
             beep(true);
-            showPopup('warn', `Sudah di Daftar • ${p.nama_peserta}`, `Id Unik: ${p.id_unik}`);
+            els.lastReadBar.textContent = `Sudah di daftar: ${p.nama_peserta}`;
+            showPopup('warn', `${p.nama_peserta} (Sudah di Daftar)`, `Id Unik: ${p.id_unik}`);
             return;
           }
 
           if (data.already_attended) {
             beep(true);
-            showPopup('warn', `Sudah Absen • ${p.nama_peserta}`, 'Sudah tercatat di materi ini');
+            els.lastReadBar.textContent = `Sudah absen sebelumnya: ${p.nama_peserta}`;
+            showPopup('warn', `${p.nama_peserta} (Sudah Absen)`, 'Tercatat hadir sebelumnya di materi ini');
             return;
           }
 
@@ -1609,12 +1617,14 @@
           saveDraft();
           renderQueue();
           beep(true);
-          showPopup('ok', `Berhasil • ${p.nama_peserta}`, `${p.id_unik} • ${p.delegasi || 'Peserta'}`);
+          els.lastReadBar.textContent = `Berhasil: ${p.nama_peserta} (${p.id_unik})`;
+          showPopup('ok', p.nama_peserta, `Berhasil Absen • ${p.id_unik} • ${p.delegasi || 'Peserta'}`);
         } catch (err) {
           beep(false);
-          showPopup('err', 'Tidak Cocok / Gagal', err.message || 'Token tidak terdaftar');
+          els.lastReadBar.textContent = `Gagal (${displayId}): ${err.message}`;
+          showPopup('err', 'Tidak Cocok / Gagal', err.message || 'Token tidak terdaftar', 4500);
         } finally {
-          state.inFlightTokens.delete(token);
+          state.inFlightTokens.delete(displayId.toLowerCase());
         }
       }
 
