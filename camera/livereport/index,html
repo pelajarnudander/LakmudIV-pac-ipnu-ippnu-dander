@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#041f18" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11,18 +11,21 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
-  <title>Kamera Live Report - IPNU IPPNU Dander</title>
+  <title>Live Report • RAT PAC IPNU IPPNU Dander</title>
   <style>
     :root {
-      --bg: #000000;
-      --surface: rgba(20, 20, 22, 0.88);
-      --text: #ffffff;
-      --muted: #b0b3b8;
-      --red: #ff3b30;
-      --amber: #ff9f0a;
-      --green: #30d158;
-      --emerald: #059669;
-      --border: rgba(255, 255, 255, 0.16);
+      --bg-deep: #031510;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --gold: #fbbf24;
+      --gold-soft: #f59e0b;
+      --crimson: #f43f5e;
+      --glass: rgba(7, 29, 23, 0.72);
+      --glass-strong: rgba(5, 22, 17, 0.88);
+      --border-glass: rgba(16, 185, 129, 0.28);
+      --border-gold: rgba(251, 191, 36, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
     }
 
     * {
@@ -36,92 +39,159 @@
       padding: 0;
       width: 100%;
       height: 100dvh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
+    }
+
+    /* Latar Ambient Modern (Tidak Polos Hitam) */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.28), transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.18), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(5, 150, 105, 0.32), transparent 52%),
+        linear-gradient(160deg, #02120e 0%, #062119 50%, #020e0b 100%);
     }
 
     .app {
       position: relative;
+      z-index: 1;
       width: 100%;
       height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: env(safe-area-inset-top, 10px) 12px env(safe-area-inset-bottom, 14px);
-      background: #000;
+      padding: calc(env(safe-area-inset-top, 8px) + 6px) 12px calc(env(safe-area-inset-bottom, 10px) + 8px);
+      gap: 8px;
     }
 
-    /* Bar Status & Tombol Install Aplikasi */
-    .top-bar {
+    /* Header Elegan */
+    .top-header {
       width: 100%;
       max-width: 480px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 0;
-      z-index: 10;
+      padding: 8px 12px;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1px solid var(--border-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
       flex-shrink: 0;
     }
 
-    .top-bar.centered {
-      justify-content: center;
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
 
-    .status-pill {
+    .brand-eyebrow {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .brand-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
       border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.2px;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .status-chip.is-recording {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: rgba(244, 63, 94, 0.65);
+      color: #ffe4e6;
+    }
+
+    .status-chip.is-paused {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: rgba(251, 191, 36, 0.6);
+      color: #fef3c7;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .dot.ready {
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+    .dot.recording {
+      background: var(--crimson);
+      box-shadow: 0 0 12px var(--crimson);
+      animation: pulseDot 1s infinite;
+    }
+    .dot.paused {
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.35; }
     }
 
     .btn-install {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 7px 13px;
+      gap: 5px;
+      padding: 6px 11px;
       border-radius: 999px;
-      background: var(--emerald);
+      background: linear-gradient(135deg, var(--emerald) 0%, #0d9488 100%);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      font-size: 12px;
-      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 11px;
+      font-weight: 800;
       cursor: pointer;
-      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+      transition: transform 0.15s ease;
     }
+    .btn-install:active { transform: scale(0.95); }
 
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--muted);
-      flex-shrink: 0;
-    }
-
-    .dot.ready { background: var(--green); }
-    .dot.recording {
-      background: var(--red);
-      animation: blink 1s infinite;
-    }
-    .dot.paused { background: var(--amber); }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.25; }
-    }
-
-    /* Area Preview Potret 9:16 (1080x1920) */
+    /* Area Kanvas 1080x1920 */
     .stage-wrap {
       position: relative;
       flex: 1;
@@ -130,26 +200,27 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4px 0;
     }
 
-    .canvas-box {
+    .canvas-frame {
       position: relative;
       height: 100%;
       max-height: 100%;
       max-width: 100%;
       aspect-ratio: 9 / 16;
-      background: #111;
-      border-radius: 14px;
+      border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #061813;
+      border: 1.5px solid rgba(251, 191, 36, 0.35);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        0 0 35px rgba(16, 185, 129, 0.18);
     }
 
     @supports (aspect-ratio: 9 / 16) {
-      .canvas-box {
+      .canvas-frame {
         width: auto;
-        height: min(100%, calc(94vw * 16 / 9));
+        height: min(100%, calc(93vw * 16 / 9));
       }
     }
 
@@ -160,11 +231,49 @@
       object-fit: contain;
     }
 
+    /* Indikator Mic Aktif Melayang di Sudut Bawah Kanvas */
+    .mic-badge {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(3, 21, 16, 0.72);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #d1fae5;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .eq-bar {
+      width: 2.5px;
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(to top, var(--emerald), var(--gold));
+      transition: height 0.08s ease;
+    }
+
     /* Overlay Izin / Error */
     .overlay-msg {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(3, 21, 16, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -175,188 +284,247 @@
       z-index: 20;
     }
 
-    .overlay-msg.hidden {
-      display: none;
+    .overlay-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(251, 191, 36, 0.2));
+      border: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
     }
 
     .overlay-msg h2 {
       margin: 0;
-      font-size: 18px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
     }
 
     .overlay-msg p {
       margin: 0;
-      font-size: 13px;
-      line-height: 1.5;
-      color: var(--muted);
-      max-width: 290px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      max-width: 270px;
     }
 
     .btn-primary {
-      background: var(--red);
+      background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-dark) 100%);
       color: #fff;
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 999px;
-      padding: 12px 22px;
-      font-size: 14px;
-      font-weight: 700;
+      padding: 12px 24px;
+      font-size: 13.5px;
+      font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
     }
 
-    /* Kontrol Bawah */
-    .controls {
+    /* Dock Kontrol Bawah Modern */
+    .controls-dock {
       width: 100%;
-      max-width: 480px;
-      padding: 10px 0 4px;
+      max-width: 420px;
+      padding: 10px 18px;
+      border-radius: 28px;
+      background: var(--glass);
+      border: 1px solid var(--border-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 24px;
+      gap: 28px;
       z-index: 10;
       flex-shrink: 0;
-      min-height: 86px;
+      min-height: 88px;
     }
 
+    .ready-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .hint-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    /* Tombol Rekam Studio */
     .btn-record {
-      width: 72px;
-      height: 72px;
+      position: relative;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
-      border: 4px solid #fff;
-      background: transparent;
+      border: 3px solid rgba(251, 191, 36, 0.85);
+      background: rgba(255, 255, 255, 0.08);
       padding: 5px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.12s ease;
+      box-shadow: 0 0 25px rgba(244, 63, 94, 0.35);
+      transition: transform 0.15s ease;
     }
 
-    .btn-record:active { transform: scale(0.94); }
+    .btn-record:active { transform: scale(0.92); }
 
     .btn-record-inner {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background: var(--red);
+      background: linear-gradient(145deg, #fb7185, #e11d48);
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.35);
     }
 
+    /* Tombol Jeda & Stop */
     .action-btn {
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       background: none;
       border: none;
-      color: #fff;
+      color: #f8fafc;
       cursor: pointer;
       padding: 0;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11.5px;
+      font-weight: 700;
     }
 
     .circle-icon {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.12);
-      transition: transform 0.12s ease, background 0.15s ease;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      transition: transform 0.14s ease, background 0.18s ease;
     }
 
-    .action-btn:active .circle-icon { transform: scale(0.93); }
+    .action-btn:active .circle-icon { transform: scale(0.92); }
 
     .circle-icon.stop {
-      background: var(--red);
-      border-color: #fff;
-      width: 64px;
-      height: 64px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fb7185, #e11d48);
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.45);
     }
 
     .circle-icon.paused-active {
-      background: var(--amber);
+      background: linear-gradient(135deg, var(--gold), var(--gold-soft));
       border-color: #fff;
-      color: #000;
+      color: #031510;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.4);
     }
 
     .hidden { display: none !important; }
 
-    /* Modal Hasil Tersimpan */
-    .result-toast {
+    /* Modal Hasil & Panduan Install */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(2, 12, 9, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       z-index: 50;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
     }
 
-    .result-card {
+    .modal-card {
       width: 100%;
-      max-width: 360px;
-      background: #18181b;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
+      max-width: 370px;
+      background: linear-gradient(165deg, #09261e 0%, #041510 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 24px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
     }
 
-    .result-card h3 {
+    .modal-card h3 {
       margin: 0;
-      font-size: 16px;
-      color: var(--green);
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--gold);
     }
 
-    .result-card p {
+    .modal-card p {
       margin: 0;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .steps-list {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px 14px;
       font-size: 12px;
-      color: var(--muted);
-      line-height: 1.45;
+      line-height: 1.6;
+      color: #e2e8f0;
     }
 
     .result-video {
       width: 100%;
-      max-height: 46dvh;
-      border-radius: 10px;
+      max-height: 44dvh;
+      border-radius: 14px;
       background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       object-fit: contain;
     }
 
-    .result-actions {
+    .modal-actions {
       display: flex;
       gap: 10px;
     }
 
-    .result-actions a,
-    .result-actions button {
+    .modal-actions a,
+    .modal-actions button {
       flex: 1;
-      padding: 11px 12px;
-      border-radius: 10px;
+      padding: 12px;
+      border-radius: 14px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       text-decoration: none;
       border: none;
       cursor: pointer;
       text-align: center;
     }
 
-    .btn-download-again {
-      background: #fff;
-      color: #000;
+    .btn-save-again {
+      background: linear-gradient(135deg, var(--emerald), #0d9488);
+      color: #fff;
     }
 
-    .btn-close-result {
-      background: rgba(255, 255, 255, 0.14);
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
       color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
     }
 
     #cameraVideo {
@@ -372,41 +540,75 @@
   </style>
 </head>
 <body>
+  <div class="ambient-bg"></div>
+
   <div class="app">
     <video id="cameraVideo" autoplay playsinline muted></video>
 
-    <div id="topBar" class="top-bar centered">
-      <div class="status-pill">
-        <span id="statusDot" class="dot"></span>
-        <span id="statusText">Menyiapkan...</span>
+    <!-- Header Atas Modern -->
+    <header class="top-header">
+      <div class="brand-block">
+        <span class="brand-eyebrow">● LIVE REPORT 1080×1920</span>
+        <span class="brand-title">RAT PAC IPNU IPPNU Dander</span>
       </div>
-      <button id="btnInstallApp" class="btn-install hidden">⬇ Install Aplikasi</button>
-    </div>
 
-    <div class="stage-wrap">
-      <div class="canvas-box">
+      <div class="header-right">
+        <div id="statusChip" class="status-chip">
+          <span id="statusDot" class="dot"></span>
+          <span id="statusText">Siap</span>
+        </div>
+        <button id="btnInstallApp" class="btn-install">⬇ Install</button>
+      </div>
+    </header>
+
+    <!-- Bingkai Kamera Potret 1080x1920 -->
+    <main class="stage-wrap">
+      <div class="canvas-frame">
         <canvas id="previewCanvas" width="1080" height="1920"></canvas>
 
+        <!-- Indikator Suara Mikrofon Real-Time -->
+        <div id="micBadge" class="mic-badge hidden">
+          <span>Mic</span>
+          <span class="eq-bars">
+            <span class="eq-bar" id="bar1"></span>
+            <span class="eq-bar" id="bar2"></span>
+            <span class="eq-bar" id="bar3"></span>
+            <span class="eq-bar" id="bar4"></span>
+          </span>
+        </div>
+
+        <!-- Layar Izin / Peringatan -->
         <div id="permissionOverlay" class="overlay-msg hidden">
+          <div class="overlay-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </div>
           <h2 id="overlayTitle">Izinkan Kamera &amp; Mikrofon</h2>
-          <p id="overlayDesc">Izinkan kamera belakang dan mikrofon agar video, suara, dan bingkai 1080×1920 dapat direkam.</p>
+          <p id="overlayDesc">Aktifkan kamera belakang dan mikrofon agar video, suara jernih, dan bingkai otomatis dapat direkam.</p>
           <button id="btnRetryCamera" class="btn-primary">Aktifkan Kamera</button>
         </div>
       </div>
-    </div>
+    </main>
 
-    <div class="controls">
-      <button id="btnStart" class="btn-record hidden" aria-label="Mulai Rekam">
-        <span class="btn-record-inner"></span>
-      </button>
+    <!-- Kontrol Bawah Studio -->
+    <footer class="controls-dock">
+      <div id="readyGroup" class="ready-controls hidden">
+        <span class="hint-tag">Potret 9:16</span>
+        <button id="btnStart" class="btn-record" aria-label="Mulai Rekam">
+          <span class="btn-record-inner"></span>
+        </button>
+        <span class="hint-tag">Bingkai Aktif</span>
+      </div>
 
       <button id="btnPauseResume" class="action-btn hidden" aria-label="Jeda atau Lanjut">
         <span id="pauseIconBox" class="circle-icon">
-          <svg id="iconPause" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <svg id="iconPause" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
             <rect x="6" y="5" width="4" height="14" rx="1.2"></rect>
             <rect x="14" y="5" width="4" height="14" rx="1.2"></rect>
           </svg>
-          <svg id="iconResume" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <svg id="iconResume" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
             <polygon points="7,5 19,12 7,19"></polygon>
           </svg>
         </span>
@@ -415,23 +617,44 @@
 
       <button id="btnStop" class="action-btn hidden" aria-label="Stop dan Simpan">
         <span class="circle-icon stop">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
             <rect x="5" y="5" width="14" height="14" rx="2.5"></rect>
           </svg>
         </span>
         <span>Stop &amp; Simpan</span>
       </button>
+    </footer>
+  </div>
+
+  <!-- Modal Hasil Rekaman -->
+  <div id="resultModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>✓ Rekaman Selesai &amp; Tersimpan</h3>
+      <p>Video dengan bingkai permanen 1080×1920 &amp; audio jernih sudah diunduh otomatis ke perangkat.</p>
+      <video id="resultVideo" class="result-video" controls playsinline></video>
+      <div class="modal-actions">
+        <a id="btnManualDownload" class="btn-save-again" download="livereport.mp4">Unduh Lagi</a>
+        <button id="btnCloseModal" class="btn-secondary">Rekam Baru</button>
+      </div>
     </div>
   </div>
 
-  <div id="resultModal" class="result-toast hidden">
-    <div class="result-card">
-      <h3>Video Siap &amp; Tersimpan</h3>
-      <p>Video dengan bingkai RAT PAC IPNU IPPNU Dander (1080×1920) &amp; suara telah diunduh otomatis ke perangkat.</p>
-      <video id="resultVideo" class="result-video" controls playsinline></video>
-      <div class="result-actions">
-        <a id="btnManualDownload" class="btn-download-again" download="live-report.mp4">Unduh Lagi</a>
-        <button id="btnCloseModal" class="btn-close-result">Rekam Baru</button>
+  <!-- Modal Panduan Install (Jika Browser Belum Memunculkan Prompt Otomatis) -->
+  <div id="installGuideModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Install Sebagai Aplikasi</h3>
+      <p>Pasang Live Report di layar utama HP agar langsung terbuka layar penuh seperti aplikasi asli.</p>
+      <div class="steps-list">
+        <strong>Di Android (Google Chrome):</strong><br />
+        1. Pastikan link dibuka memakai <b>https://</b> di Chrome (bukan browser dalam WhatsApp).<br />
+        2. Pastikan file <b>icon-192.png</b> &amp; <b>icon-512.png</b> sudah ada di folder hosting.<br />
+        3. Tekan ikon titik tiga <b>(⋮)</b> di kanan atas Chrome → pilih <b>Install aplikasi</b> / <b>Tambahkan ke layar utama</b>.<br /><br />
+        <strong>Di iPhone (Safari):</strong><br />
+        1. Tekan ikon <b>Bagikan (Share)</b> di bawah.<br />
+        2. Pilih <b>Tambah ke Layar Utama (Add to Home Screen)</b>.
+      </div>
+      <div class="modal-actions">
+        <button id="btnCloseGuide" class="btn-save-again">Mengerti</button>
       </div>
     </div>
   </div>
@@ -441,17 +664,18 @@
       const CANVAS_WIDTH = 1080;
       const CANVAS_HEIGHT = 1920;
 
-      // Prioritas 1: file lokal di repo GitHub (anti-CORS & jalan saat sinyal lemah)
-      const LOCAL_FRAME_PATH = './bingkai.png';
-      // Prioritas 2: link template dari pages.dev
-      const REMOTE_FRAME_URL =
-        'https://lakmudiv26-pelajarnudander.pages.dev/camera/livereport/RAT%20PAC%20IPNU%20IPPNU%20DANDER%20(1080%20x%201920%20piksel).png';
+      // Urutan pencarian file bingkai di folder /camera/livereport/
+      const FRAME_CANDIDATES = [
+        './RAT%20PAC%20IPNU%20IPPNU%20DANDER%20(1080%20x%201920%20piksel).png',
+        './bingkai.png',
+        'https://lakmudiv26-pelajarnudander.pages.dev/camera/livereport/RAT%20PAC%20IPNU%20IPPNU%20DANDER%20(1080%20x%201920%20piksel).png'
+      ];
 
       const videoEl = document.getElementById('cameraVideo');
       const canvasEl = document.getElementById('previewCanvas');
       const ctx = canvasEl.getContext('2d', { alpha: false });
 
-      const topBar = document.getElementById('topBar');
+      const statusChip = document.getElementById('statusChip');
       const statusDot = document.getElementById('statusDot');
       const statusText = document.getElementById('statusText');
       const btnInstallApp = document.getElementById('btnInstallApp');
@@ -461,6 +685,7 @@
       const overlayDesc = document.getElementById('overlayDesc');
       const btnRetryCamera = document.getElementById('btnRetryCamera');
 
+      const readyGroup = document.getElementById('readyGroup');
       const btnStart = document.getElementById('btnStart');
       const btnPauseResume = document.getElementById('btnPauseResume');
       const btnStop = document.getElementById('btnStop');
@@ -469,10 +694,21 @@
       const iconResume = document.getElementById('iconResume');
       const pauseLabel = document.getElementById('pauseLabel');
 
+      const micBadge = document.getElementById('micBadge');
+      const eqBars = [
+        document.getElementById('bar1'),
+        document.getElementById('bar2'),
+        document.getElementById('bar3'),
+        document.getElementById('bar4')
+      ];
+
       const resultModal = document.getElementById('resultModal');
       const resultVideo = document.getElementById('resultVideo');
       const btnManualDownload = document.getElementById('btnManualDownload');
       const btnCloseModal = document.getElementById('btnCloseModal');
+
+      const installGuideModal = document.getElementById('installGuideModal');
+      const btnCloseGuide = document.getElementById('btnCloseGuide');
 
       let cameraStream = null;
       let mediaRecorder = null;
@@ -482,6 +718,10 @@
       let lastBlobUrl = null;
       let deferredInstallPrompt = null;
 
+      let audioCtx = null;
+      let analyserNode = null;
+      let audioDataArray = null;
+
       let accumulatedMs = 0;
       let segmentStartMs = 0;
       let timerInterval = null;
@@ -490,44 +730,52 @@
       frameImage.crossOrigin = 'anonymous';
       let isFrameReady = false;
 
-      // Daftarkan Service Worker agar bisa di-install sebagai Aplikasi Android (PWA)
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
-            console.warn('SW gagal didaftarkan:', err);
-          });
-        });
-      }
-
-      // Tangkap event Install Aplikasi Android (Chrome)
+      // Cek apakah sudah terinstall sebagai aplikasi
       const isStandalone =
         window.matchMedia('(display-mode: standalone)').matches ||
         window.navigator.standalone === true;
+
+      if (isStandalone) {
+        btnInstallApp.classList.add('hidden');
+      }
+
+      // Daftarkan Service Worker PWA
+      if ('serviceWorker' in navigator && window.isSecureContext) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
+            console.warn('SW gagal:', err);
+          });
+        });
+      }
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
         if (!isStandalone) {
-          topBar.classList.remove('centered');
           btnInstallApp.classList.remove('hidden');
         }
       });
 
       btnInstallApp.addEventListener('click', async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice.outcome === 'accepted') {
-          btnInstallApp.classList.add('hidden');
-          topBar.classList.add('centered');
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice.outcome === 'accepted') {
+            btnInstallApp.classList.add('hidden');
+          }
+          deferredInstallPrompt = null;
+        } else {
+          installGuideModal.classList.remove('hidden');
         }
-        deferredInstallPrompt = null;
       });
 
       window.addEventListener('appinstalled', () => {
         btnInstallApp.classList.add('hidden');
-        topBar.classList.add('centered');
         deferredInstallPrompt = null;
+      });
+
+      btnCloseGuide.addEventListener('click', () => {
+        installGuideModal.classList.add('hidden');
       });
 
       function loadImageFromSrc(src) {
@@ -541,28 +789,54 @@
       }
 
       async function loadMandatoryFrame() {
-        try {
-          const img = await loadImageFromSrc(LOCAL_FRAME_PATH + '?v=' + Date.now());
-          frameImage.src = img.src;
-          isFrameReady = true;
-          return true;
-        } catch (_) {
+        for (const candidate of FRAME_CANDIDATES) {
           try {
-            const img = await loadImageFromSrc(REMOTE_FRAME_URL);
+            const img = await loadImageFromSrc(candidate);
             frameImage.src = img.src;
             isFrameReady = true;
             return true;
-          } catch (err) {
-            console.error('Gagal memuat bingkai karena file bingkai.png tidak ada / terblokir CORS:', err);
-            overlayTitle.textContent = 'File Bingkai Belum Siap';
-            overlayDesc.textContent =
-              'Simpan gambar template sebagai "bingkai.png" di folder GitHub yang sama dengan index.html agar bisa direkam tanpa blokir browser.';
-            btnRetryCamera.textContent = 'Muat Ulang';
-            btnRetryCamera.onclick = () => location.reload();
-            permissionOverlay.classList.remove('hidden');
-            statusText.textContent = 'Bingkai gagal dimuat';
-            return false;
+          } catch (_) {
+            // Coba kandidat berikutnya
           }
+        }
+
+        overlayTitle.textContent = 'Bingkai Tidak Ditemukan';
+        overlayDesc.textContent =
+          'Pastikan file gambar bingkai PNG 1080×1920 berada di folder yang sama dan halaman dibuka lewat HTTPS.';
+        btnRetryCamera.textContent = 'Muat Ulang';
+        btnRetryCamera.onclick = () => location.reload();
+        permissionOverlay.classList.remove('hidden');
+        statusText.textContent = 'Error Bingkai';
+        return false;
+      }
+
+      function setupMicMeter(stream) {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+
+          if (audioCtx) {
+            audioCtx.close().catch(() => {});
+          }
+          audioCtx = new AudioContextClass();
+          const source = audioCtx.createMediaStreamSource(stream);
+          analyserNode = audioCtx.createAnalyser();
+          analyserNode.fftSize = 32;
+          source.connect(analyserNode);
+          audioDataArray = new Uint8Array(analyserNode.frequencyBinCount);
+          micBadge.classList.remove('hidden');
+        } catch (_) {
+          // Abaikan jika browser membatasi analyser
+        }
+      }
+
+      function updateMicBars() {
+        if (!analyserNode || !audioDataArray) return;
+        analyserNode.getByteFrequencyData(audioDataArray);
+        for (let i = 0; i < eqBars.length; i++) {
+          const val = audioDataArray[i + 1] || 0;
+          const height = Math.max(3, Math.min(13, Math.round((val / 255) * 13)));
+          eqBars[i].style.height = height + 'px';
         }
       }
 
@@ -578,24 +852,26 @@
         let currentMs = accumulatedMs;
         if (mediaRecorder.state === 'recording') {
           currentMs += Date.now() - segmentStartMs;
-          statusText.textContent = `MEREKAM • ${formatTime(currentMs)}`;
+          statusText.textContent = formatTime(currentMs);
         } else if (mediaRecorder.state === 'paused') {
-          statusText.textContent = `DIJEDA • ${formatTime(currentMs)}`;
+          statusText.textContent = `JEDA ${formatTime(currentMs)}`;
         }
       }
 
       function setUIState(state) {
         statusDot.className = 'dot';
-        btnStart.classList.add('hidden');
+        statusChip.className = 'status-chip';
+        readyGroup.classList.add('hidden');
         btnPauseResume.classList.add('hidden');
         btnStop.classList.add('hidden');
 
         if (state === 'ready') {
           statusDot.classList.add('ready');
-          statusText.textContent = 'SIAP • Kamera Belakang';
-          btnStart.classList.remove('hidden');
+          statusText.textContent = 'SIAP';
+          readyGroup.classList.remove('hidden');
         } else if (state === 'recording') {
           statusDot.classList.add('recording');
+          statusChip.classList.add('is-recording');
           btnPauseResume.classList.remove('hidden');
           btnStop.classList.remove('hidden');
           pauseIconBox.classList.remove('paused-active');
@@ -605,6 +881,7 @@
           updateTimerDisplay();
         } else if (state === 'paused') {
           statusDot.classList.add('paused');
+          statusChip.classList.add('is-paused');
           btnPauseResume.classList.remove('hidden');
           btnStop.classList.remove('hidden');
           pauseIconBox.classList.add('paused-active');
@@ -613,7 +890,7 @@
           pauseLabel.textContent = 'Lanjut';
           updateTimerDisplay();
         } else if (state === 'saving') {
-          statusText.textContent = 'Menyimpan video...';
+          statusText.textContent = 'Menyimpan...';
         }
       }
 
@@ -632,7 +909,7 @@
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
 
-        ctx.fillStyle = '#000000';
+        ctx.fillStyle = '#031510';
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
         const vw = videoEl.videoWidth;
@@ -656,23 +933,30 @@
           ctx.drawImage(frameImage, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         }
 
+        updateMicBars();
         drawLoopId = requestAnimationFrame(renderLoop);
       }
 
       async function initCamera() {
         permissionOverlay.classList.add('hidden');
-        statusText.textContent = 'Membuka kamera...';
+        statusText.textContent = 'Memuat...';
 
         if (!window.isSecureContext) {
-          overlayTitle.textContent = 'Butuh Koneksi HTTPS';
-          overlayDesc.textContent = 'Buka melalui alamat HTTPS GitHub Pages agar kamera bisa diakses.';
+          overlayTitle.textContent = 'Wajib Gunakan HTTPS';
+          overlayDesc.textContent =
+            'Kamu membuka alamat http:// biasa. Ubah ke https:// agar kamera, suara, dan install aplikasi aktif.';
+          btnRetryCamera.textContent = 'Buka Versi HTTPS';
+          btnRetryCamera.onclick = () => {
+            location.href = location.href.replace(/^http:/i, 'https:');
+          };
           permissionOverlay.classList.remove('hidden');
+          statusText.textContent = 'Butuh HTTPS';
           return;
         }
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           overlayTitle.textContent = 'Browser Tidak Mendukung';
-          overlayDesc.textContent = 'Gunakan Chrome (Android) atau Safari (iPhone) versi terbaru.';
+          overlayDesc.textContent = 'Buka link ini langsung lewat Google Chrome (Android) atau Safari (iPhone).';
           permissionOverlay.classList.remove('hidden');
           return;
         }
@@ -701,6 +985,7 @@
           videoEl.playsInline = true;
 
           await videoEl.play();
+          setupMicMeter(cameraStream);
           await requestScreenWakeLock();
 
           if (!drawLoopId) {
@@ -710,10 +995,12 @@
           setUIState('ready');
         } catch (err) {
           console.error(err);
-          overlayTitle.textContent = 'Akses Kamera / Mikrofon Ditolak';
-          overlayDesc.textContent = 'Izinkan akses kamera dan mikrofon di pengaturan HP Anda, lalu tekan tombol di bawah.';
+          overlayTitle.textContent = 'Izin Kamera & Mikrofon Diperlukan';
+          overlayDesc.textContent = 'Mohon izinkan kamera dan mikrofon di browser HP Anda, lalu tekan tombol di bawah.';
+          btnRetryCamera.textContent = 'Aktifkan Kamera';
+          btnRetryCamera.onclick = initCamera;
           permissionOverlay.classList.remove('hidden');
-          statusText.textContent = 'Izin diperlukan';
+          statusText.textContent = 'Izin ditolak';
         }
       }
 
@@ -756,7 +1043,7 @@
             return opts ? new MediaRecorder(stream, opts) : new MediaRecorder(stream);
           } catch (_) {}
         }
-        throw new Error('MediaRecorder tidak didukung perangkat ini.');
+        throw new Error('MediaRecorder tidak didukung di browser ini.');
       }
 
       function getTimestampFilename(ext) {
@@ -788,8 +1075,11 @@
       }
 
       function startRecording() {
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
         if (!cameraStream || !canvasEl.captureStream) {
-          alert('Perangkat tidak mendukung perekaman kanvas.');
+          alert('Browser ini tidak mendukung perekaman kanvas.');
           return;
         }
 
@@ -818,7 +1108,7 @@
         mediaRecorder.onerror = () => {
           clearInterval(timerInterval);
           setUIState('ready');
-          alert('Terjadi gangguan saat merekam. Coba ulangi.');
+          alert('Terjadi gangguan saat merekam. Silakan coba lagi.');
         };
 
         mediaRecorder.onstop = () => {
@@ -834,7 +1124,7 @@
           if (finalBlob.size > 0) {
             triggerAutoDownload(finalBlob, filename);
           } else {
-            alert('Rekaman kosong. Pastikan kamera & mikrofon aktif.');
+            alert('Video kosong. Pastikan kamera & mikrofon aktif.');
           }
 
           setUIState('ready');
