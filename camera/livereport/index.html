@@ -21,6 +21,7 @@
       --gold-soft: #f59e0b;
       --crimson: #f43f5e;
       --glass: rgba(7, 29, 23, 0.72);
+      --glass-strong: rgba(5, 22, 17, 0.88);
       --border-glass: rgba(16, 185, 129, 0.28);
       --border-gold: rgba(251, 191, 36, 0.35);
       --text-main: #f8fafc;
@@ -44,7 +45,7 @@
       overflow: hidden;
     }
 
-    /* Latar Ambient Modern Emerald & Gold */
+    /* Latar Ambient Modern (Tidak Polos Hitam) */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -70,7 +71,7 @@
       gap: 8px;
     }
 
-    /* Header Atas Elegan */
+    /* Header Elegan */
     .top-header {
       width: 100%;
       max-width: 480px;
@@ -186,7 +187,9 @@
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+      transition: transform 0.15s ease;
     }
+    .btn-install:active { transform: scale(0.95); }
 
     /* Area Kanvas 1080x1920 */
     .stage-wrap {
@@ -228,6 +231,7 @@
       object-fit: contain;
     }
 
+    /* Indikator Mic Aktif Melayang di Sudut Bawah Kanvas */
     .mic-badge {
       position: absolute;
       left: 10px;
@@ -263,6 +267,7 @@
       transition: height 0.08s ease;
     }
 
+    /* Overlay Izin / Error */
     .overlay-msg {
       position: absolute;
       inset: 0;
@@ -318,7 +323,7 @@
       box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
     }
 
-    /* Dock Kontrol Bawah */
+    /* Dock Kontrol Bawah Modern */
     .controls-dock {
       width: 100%;
       max-width: 420px;
@@ -355,7 +360,9 @@
       border-radius: 999px;
     }
 
+    /* Tombol Rekam Studio */
     .btn-record {
+      position: relative;
       width: 68px;
       height: 68px;
       border-radius: 50%;
@@ -380,6 +387,7 @@
       box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.35);
     }
 
+    /* Tombol Jeda & Stop */
     .action-btn {
       display: inline-flex;
       flex-direction: column;
@@ -428,14 +436,14 @@
 
     .hidden { display: none !important; }
 
-    /* Modal Umum & Popup Install Wajib */
+    /* Modal Hasil & Panduan Install */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 12, 9, 0.8);
+      background: rgba(2, 12, 9, 0.84);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      z-index: 60;
+      z-index: 50;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -444,43 +452,23 @@
 
     .modal-card {
       width: 100%;
-      max-width: 375px;
+      max-width: 370px;
       background: linear-gradient(165deg, #09261e 0%, #041510 100%);
       border: 1px solid var(--border-gold);
       border-radius: 24px;
-      padding: 20px 18px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       text-align: center;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
-      animation: popIn 0.25s ease-out;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .popup-badge {
-      display: inline-block;
-      margin: 0 auto;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(251, 191, 36, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      color: var(--gold);
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
     }
 
     .modal-card h3 {
       margin: 0;
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 800;
-      color: #fff;
+      color: var(--gold);
     }
 
     .modal-card p {
@@ -493,7 +481,7 @@
     .steps-list {
       text-align: left;
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 14px;
       padding: 12px 14px;
       font-size: 12px;
@@ -515,14 +503,10 @@
       gap: 10px;
     }
 
-    .modal-actions.vertical {
-      flex-direction: column;
-    }
-
     .modal-actions a,
     .modal-actions button {
       flex: 1;
-      padding: 12.5px 14px;
+      padding: 12px;
       border-radius: 14px;
       font-size: 13px;
       font-weight: 800;
@@ -535,13 +519,12 @@
     .btn-save-again {
       background: linear-gradient(135deg, var(--emerald), #0d9488);
       color: #fff;
-      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.32);
     }
 
     .btn-secondary {
-      background: rgba(255, 255, 255, 0.1);
-      color: #cbd5e1;
-      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
     }
 
     #cameraVideo {
@@ -562,6 +545,7 @@
   <div class="app">
     <video id="cameraVideo" autoplay playsinline muted></video>
 
+    <!-- Header Atas Modern -->
     <header class="top-header">
       <div class="brand-block">
         <span class="brand-eyebrow">● LIVE REPORT 1080×1920</span>
@@ -577,10 +561,12 @@
       </div>
     </header>
 
+    <!-- Bingkai Kamera Potret 1080x1920 -->
     <main class="stage-wrap">
       <div class="canvas-frame">
         <canvas id="previewCanvas" width="1080" height="1920"></canvas>
 
+        <!-- Indikator Suara Mikrofon Real-Time -->
         <div id="micBadge" class="mic-badge hidden">
           <span>Mic</span>
           <span class="eq-bars">
@@ -591,6 +577,7 @@
           </span>
         </div>
 
+        <!-- Layar Izin / Peringatan -->
         <div id="permissionOverlay" class="overlay-msg hidden">
           <div class="overlay-icon">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -605,6 +592,7 @@
       </div>
     </main>
 
+    <!-- Kontrol Bawah Studio -->
     <footer class="controls-dock">
       <div id="readyGroup" class="ready-controls hidden">
         <span class="hint-tag">Potret 9:16</span>
@@ -638,37 +626,35 @@
     </footer>
   </div>
 
-  <!-- Popup Notifikasi Install Aplikasi Wajib (Muncul otomatis saat dibuka di browser HP) -->
-  <div id="installPopupModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <span class="popup-badge">Wajib Install Aplikasi</span>
-      <h3>Pasang Aplikasi Live Report</h3>
-      <p>Install aplikasi ini ke layar utama HP Anda agar kamera potret 1080×1920 tampil layar penuh, lebih stabil, dan siap dipakai kapan saja.</p>
-
-      <div id="manualStepsBox" class="steps-list hidden">
-        <strong>Cara Install Manual di HP:</strong><br />
-        • <b>Android (Chrome):</b> Tekan ikon titik tiga <b>(⋮)</b> di pojok kanan atas → pilih <b>Install aplikasi / Tambahkan ke layar utama</b>.<br />
-        • <b>iPhone (Safari):</b> Tekan ikon <b>Bagikan (Share)</b> di bawah → pilih <b>Tambah ke Layar Utama</b>.<br />
-        <span style="color:#fbbf24;display:block;margin-top:6px;">*Pastikan dibuka langsung di Chrome/Safari pakai HTTPS dan file icon-192.png &amp; icon-512.png sudah ter-upload.</span>
-      </div>
-
-      <div class="modal-actions vertical">
-        <button id="btnPopupInstallNow" class="btn-save-again">⬇ Download &amp; Install Aplikasi</button>
-        <button id="btnPopupUseBrowser" class="btn-secondary">Lihat Tampilan / Pakai Browser Dulu</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Modal Hasil Rekaman -->
   <div id="resultModal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <span class="popup-badge" style="color:#34d399;border-color:rgba(52,211,153,0.4);background:rgba(16,185,129,0.16);">Video Siap</span>
       <h3>✓ Rekaman Selesai &amp; Tersimpan</h3>
-      <p>Video dengan bingkai permanen 1080×1920 &amp; suara jernih sudah dipicu untuk disimpan ke HP Anda.</p>
+      <p>Video dengan bingkai permanen 1080×1920 &amp; audio jernih sudah diunduh otomatis ke perangkat.</p>
       <video id="resultVideo" class="result-video" controls playsinline></video>
       <div class="modal-actions">
         <a id="btnManualDownload" class="btn-save-again" download="livereport.mp4">Unduh Lagi</a>
         <button id="btnCloseModal" class="btn-secondary">Rekam Baru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Panduan Install (Jika Browser Belum Memunculkan Prompt Otomatis) -->
+  <div id="installGuideModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Install Sebagai Aplikasi</h3>
+      <p>Pasang Live Report di layar utama HP agar langsung terbuka layar penuh seperti aplikasi asli.</p>
+      <div class="steps-list">
+        <strong>Di Android (Google Chrome):</strong><br />
+        1. Pastikan link dibuka memakai <b>https://</b> di Chrome (bukan browser dalam WhatsApp).<br />
+        2. Pastikan file <b>icon-192.png</b> &amp; <b>icon-512.png</b> sudah ada di folder hosting.<br />
+        3. Tekan ikon titik tiga <b>(⋮)</b> di kanan atas Chrome → pilih <b>Install aplikasi</b> / <b>Tambahkan ke layar utama</b>.<br /><br />
+        <strong>Di iPhone (Safari):</strong><br />
+        1. Tekan ikon <b>Bagikan (Share)</b> di bawah.<br />
+        2. Pilih <b>Tambah ke Layar Utama (Add to Home Screen)</b>.
+      </div>
+      <div class="modal-actions">
+        <button id="btnCloseGuide" class="btn-save-again">Mengerti</button>
       </div>
     </div>
   </div>
@@ -678,6 +664,7 @@
       const CANVAS_WIDTH = 1080;
       const CANVAS_HEIGHT = 1920;
 
+      // Urutan pencarian file bingkai di folder /camera/livereport/
       const FRAME_CANDIDATES = [
         './RAT%20PAC%20IPNU%20IPPNU%20DANDER%20(1080%20x%201920%20piksel).png',
         './bingkai.png',
@@ -715,15 +702,13 @@
         document.getElementById('bar4')
       ];
 
-      const installPopupModal = document.getElementById('installPopupModal');
-      const manualStepsBox = document.getElementById('manualStepsBox');
-      const btnPopupInstallNow = document.getElementById('btnPopupInstallNow');
-      const btnPopupUseBrowser = document.getElementById('btnPopupUseBrowser');
-
       const resultModal = document.getElementById('resultModal');
       const resultVideo = document.getElementById('resultVideo');
       const btnManualDownload = document.getElementById('btnManualDownload');
       const btnCloseModal = document.getElementById('btnCloseModal');
+
+      const installGuideModal = document.getElementById('installGuideModal');
+      const btnCloseGuide = document.getElementById('btnCloseGuide');
 
       let cameraStream = null;
       let mediaRecorder = null;
@@ -745,19 +730,16 @@
       frameImage.crossOrigin = 'anonymous';
       let isFrameReady = false;
 
+      // Cek apakah sudah terinstall sebagai aplikasi
       const isStandalone =
         window.matchMedia('(display-mode: standalone)').matches ||
         window.navigator.standalone === true;
 
       if (isStandalone) {
         btnInstallApp.classList.add('hidden');
-      } else {
-        // Munculkan popup notifikasi install aplikasi secara otomatis saat dibuka di browser HP
-        setTimeout(() => {
-          installPopupModal.classList.remove('hidden');
-        }, 500);
       }
 
+      // Daftarkan Service Worker PWA
       if ('serviceWorker' in navigator && window.isSecureContext) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
@@ -771,35 +753,29 @@
         deferredInstallPrompt = e;
         if (!isStandalone) {
           btnInstallApp.classList.remove('hidden');
-          manualStepsBox.classList.add('hidden');
         }
       });
 
-      async function handleInstallClick() {
+      btnInstallApp.addEventListener('click', async () => {
         if (deferredInstallPrompt) {
           deferredInstallPrompt.prompt();
           const choice = await deferredInstallPrompt.userChoice;
           if (choice.outcome === 'accepted') {
             btnInstallApp.classList.add('hidden');
-            installPopupModal.classList.add('hidden');
           }
           deferredInstallPrompt = null;
         } else {
-          installPopupModal.classList.remove('hidden');
-          manualStepsBox.classList.remove('hidden');
+          installGuideModal.classList.remove('hidden');
         }
-      }
-
-      btnInstallApp.addEventListener('click', handleInstallClick);
-      btnPopupInstallNow.addEventListener('click', handleInstallClick);
-      btnPopupUseBrowser.addEventListener('click', () => {
-        installPopupModal.classList.add('hidden');
       });
 
       window.addEventListener('appinstalled', () => {
         btnInstallApp.classList.add('hidden');
-        installPopupModal.classList.add('hidden');
         deferredInstallPrompt = null;
+      });
+
+      btnCloseGuide.addEventListener('click', () => {
+        installGuideModal.classList.add('hidden');
       });
 
       function loadImageFromSrc(src) {
@@ -819,12 +795,14 @@
             frameImage.src = img.src;
             isFrameReady = true;
             return true;
-          } catch (_) {}
+          } catch (_) {
+            // Coba kandidat berikutnya
+          }
         }
 
         overlayTitle.textContent = 'Bingkai Tidak Ditemukan';
         overlayDesc.textContent =
-          'Pastikan file bingkai PNG 1080×1920 berada di folder yang sama dan dibuka melalui HTTPS.';
+          'Pastikan file gambar bingkai PNG 1080×1920 berada di folder yang sama dan halaman dibuka lewat HTTPS.';
         btnRetryCamera.textContent = 'Muat Ulang';
         btnRetryCamera.onclick = () => location.reload();
         permissionOverlay.classList.remove('hidden');
@@ -847,7 +825,9 @@
           source.connect(analyserNode);
           audioDataArray = new Uint8Array(analyserNode.frequencyBinCount);
           micBadge.classList.remove('hidden');
-        } catch (_) {}
+        } catch (_) {
+          // Abaikan jika browser membatasi analyser
+        }
       }
 
       function updateMicBars() {
@@ -964,7 +944,7 @@
         if (!window.isSecureContext) {
           overlayTitle.textContent = 'Wajib Gunakan HTTPS';
           overlayDesc.textContent =
-            'Buka memakai https:// agar kamera, suara, dan install aplikasi dapat berjalan.';
+            'Kamu membuka alamat http:// biasa. Ubah ke https:// agar kamera, suara, dan install aplikasi aktif.';
           btnRetryCamera.textContent = 'Buka Versi HTTPS';
           btnRetryCamera.onclick = () => {
             location.href = location.href.replace(/^http:/i, 'https:');
