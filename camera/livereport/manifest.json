@@ -1,0 +1,25 @@
+{
+  "name": "Kamera Live Report IPNU IPPNU Dander",
+  "short_name": "Live Report",
+  "description": "Kamera live report potret 1080x1920 dengan bingkai otomatis RAT PAC IPNU IPPNU Dander.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
