@@ -3,16 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Kamera Bingkai 1080x1920</title>
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Live Report Dander" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <title>Kamera Live Report - IPNU IPPNU Dander</title>
   <style>
     :root {
       --bg: #000000;
-      --surface: rgba(20, 20, 22, 0.85);
+      --surface: rgba(20, 20, 22, 0.88);
       --text: #ffffff;
       --muted: #b0b3b8;
       --red: #ff3b30;
       --amber: #ff9f0a;
       --green: #30d158;
+      --emerald: #059669;
       --border: rgba(255, 255, 255, 0.16);
     }
 
@@ -45,16 +54,21 @@
       background: #000;
     }
 
-    /* Bar Status Atas */
+    /* Bar Status & Tombol Install Aplikasi */
     .top-bar {
       width: 100%;
       max-width: 480px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 8px 0;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
       z-index: 10;
       flex-shrink: 0;
+    }
+
+    .top-bar.centered {
+      justify-content: center;
     }
 
     .status-pill {
@@ -67,9 +81,24 @@
       border: 1px solid var(--border);
       font-size: 13px;
       font-weight: 600;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
+    }
+
+    .btn-install {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--emerald);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .dot {
@@ -77,6 +106,7 @@
       height: 9px;
       border-radius: 50%;
       background: var(--muted);
+      flex-shrink: 0;
     }
 
     .dot.ready { background: var(--green); }
@@ -116,7 +146,6 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    /* Pastikan muat di layar sempit maupun pendek */
     @supports (aspect-ratio: 9 / 16) {
       .canvas-box {
         width: auto;
@@ -135,7 +164,7 @@
     .overlay-msg {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.84);
+      background: rgba(0, 0, 0, 0.88);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -161,7 +190,7 @@
       font-size: 13px;
       line-height: 1.5;
       color: var(--muted);
-      max-width: 280px;
+      max-width: 290px;
     }
 
     .btn-primary {
@@ -183,13 +212,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 20px;
+      gap: 24px;
       z-index: 10;
       flex-shrink: 0;
       min-height: 86px;
     }
 
-    /* Tombol Mulai Rekam */
     .btn-record {
       width: 72px;
       height: 72px;
@@ -213,7 +241,6 @@
       background: var(--red);
     }
 
-    /* Tombol Saat Merekam (Jeda & Stop) */
     .action-btn {
       display: inline-flex;
       flex-direction: column;
@@ -258,7 +285,7 @@
 
     .hidden { display: none !important; }
 
-    /* Modal Hasil Tersimpan (Cadangan Download Ulang / Preview) */
+    /* Modal Hasil Tersimpan */
     .result-toast {
       position: fixed;
       inset: 0;
@@ -332,7 +359,6 @@
       color: #fff;
     }
 
-    /* Video sumber disembunyikan tapi tetap aktif agar Safari iOS terus merender frame */
     #cameraVideo {
       position: fixed;
       top: 0;
@@ -347,47 +373,39 @@
 </head>
 <body>
   <div class="app">
-    <!-- Video elemen asli (disembunyikan secara halus agar iOS Safari tetap memproses frame) -->
     <video id="cameraVideo" autoplay playsinline muted></video>
 
-    <!-- Status & Timer -->
-    <div class="top-bar">
+    <div id="topBar" class="top-bar centered">
       <div class="status-pill">
         <span id="statusDot" class="dot"></span>
-        <span id="statusText">Menyiapkan kamera...</span>
+        <span id="statusText">Menyiapkan...</span>
       </div>
+      <button id="btnInstallApp" class="btn-install hidden">⬇ Install Aplikasi</button>
     </div>
 
-    <!-- Kanvas Potret 1080x1920 px -->
     <div class="stage-wrap">
       <div class="canvas-box">
         <canvas id="previewCanvas" width="1080" height="1920"></canvas>
 
-        <!-- Layar Izin / Error -->
         <div id="permissionOverlay" class="overlay-msg hidden">
           <h2 id="overlayTitle">Izinkan Kamera &amp; Mikrofon</h2>
-          <p id="overlayDesc">Untuk merekam video dengan suara yang jelas dan bingkai otomatis, izinkan akses kamera belakang dan mikrofon.</p>
+          <p id="overlayDesc">Izinkan kamera belakang dan mikrofon agar video, suara, dan bingkai 1080×1920 dapat direkam.</p>
           <button id="btnRetryCamera" class="btn-primary">Aktifkan Kamera</button>
         </div>
       </div>
     </div>
 
-    <!-- Tombol Kontrol -->
     <div class="controls">
-      <!-- State: Siap -->
       <button id="btnStart" class="btn-record hidden" aria-label="Mulai Rekam">
         <span class="btn-record-inner"></span>
       </button>
 
-      <!-- State: Merekam / Dijeda -->
       <button id="btnPauseResume" class="action-btn hidden" aria-label="Jeda atau Lanjut">
         <span id="pauseIconBox" class="circle-icon">
-          <!-- Ikon Pause -->
           <svg id="iconPause" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <rect x="6" y="5" width="4" height="14" rx="1.2"></rect>
             <rect x="14" y="5" width="4" height="14" rx="1.2"></rect>
           </svg>
-          <!-- Ikon Play/Resume -->
           <svg id="iconResume" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <polygon points="7,5 19,12 7,19"></polygon>
           </svg>
@@ -406,14 +424,13 @@
     </div>
   </div>
 
-  <!-- Preview & Cadangan Download (jika iOS memunculkan konfirmasi unduh) -->
   <div id="resultModal" class="result-toast hidden">
     <div class="result-card">
       <h3>Video Siap &amp; Tersimpan</h3>
-      <p id="resultHint">File video (dengan bingkai permanen 1080×1920 &amp; suara) telah dipicu untuk diunduh otomatis. Jika belum tersimpan di iPhone/Android, tekan tombol Unduh di bawah.</p>
+      <p>Video dengan bingkai RAT PAC IPNU IPPNU Dander (1080×1920) &amp; suara telah diunduh otomatis ke perangkat.</p>
       <video id="resultVideo" class="result-video" controls playsinline></video>
       <div class="result-actions">
-        <a id="btnManualDownload" class="btn-download-again" download="video.mp4">Unduh Lagi</a>
+        <a id="btnManualDownload" class="btn-download-again" download="live-report.mp4">Unduh Lagi</a>
         <button id="btnCloseModal" class="btn-close-result">Rekam Baru</button>
       </div>
     </div>
@@ -423,14 +440,22 @@
     (function () {
       const CANVAS_WIDTH = 1080;
       const CANVAS_HEIGHT = 1920;
-      const FRAME_FILE_PATH = './bingkai.png'; // Letakkan file bingkai 1080x1920 PNG transparan di folder yang sama
+
+      // Prioritas 1: file lokal di repo GitHub (anti-CORS & jalan saat sinyal lemah)
+      const LOCAL_FRAME_PATH = './bingkai.png';
+      // Prioritas 2: link template dari pages.dev
+      const REMOTE_FRAME_URL =
+        'https://lakmudiv26-pelajarnudander.pages.dev/camera/livereport/RAT%20PAC%20IPNU%20IPPNU%20DANDER%20(1080%20x%201920%20piksel).png';
 
       const videoEl = document.getElementById('cameraVideo');
       const canvasEl = document.getElementById('previewCanvas');
       const ctx = canvasEl.getContext('2d', { alpha: false });
 
+      const topBar = document.getElementById('topBar');
       const statusDot = document.getElementById('statusDot');
       const statusText = document.getElementById('statusText');
+      const btnInstallApp = document.getElementById('btnInstallApp');
+
       const permissionOverlay = document.getElementById('permissionOverlay');
       const overlayTitle = document.getElementById('overlayTitle');
       const overlayDesc = document.getElementById('overlayDesc');
@@ -455,72 +480,90 @@
       let drawLoopId = null;
       let wakeLock = null;
       let lastBlobUrl = null;
+      let deferredInstallPrompt = null;
 
-      // Timer akurat (mendukung jeda & lanjut)
       let accumulatedMs = 0;
       let segmentStartMs = 0;
       let timerInterval = null;
 
-      // Gambar Bingkai 1080x1920
       const frameImage = new Image();
       frameImage.crossOrigin = 'anonymous';
       let isFrameReady = false;
 
-      // Membuat bingkai demo tajam 1080x1920 jika file ./bingkai.png belum dipasang
-      function createFallbackFrameDataUrl() {
-        const off = document.createElement('canvas');
-        off.width = CANVAS_WIDTH;
-        off.height = CANVAS_HEIGHT;
-        const octx = off.getContext('2d');
-
-        // Bingkai tepi atas & bawah + garis batas tajam
-        octx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-
-        // Header bar bingkai
-        octx.fillStyle = 'rgba(12, 12, 16, 0.88)';
-        octx.fillRect(0, 0, CANVAS_WIDTH, 130);
-        // Footer bar bingkai
-        octx.fillRect(0, CANVAS_HEIGHT - 160, CANVAS_WIDTH, 160);
-
-        // Garis bingkai bagian dalam
-        octx.strokeStyle = '#ffffff';
-        octx.lineWidth = 10;
-        octx.strokeRect(20, 20, CANVAS_WIDTH - 40, CANVAS_HEIGHT - 40);
-
-        // Aksen emas/merah di sudut
-        octx.strokeStyle = '#ff3b30';
-        octx.lineWidth = 6;
-        octx.strokeRect(36, 36, CANVAS_WIDTH - 72, CANVAS_HEIGHT - 72);
-
-        // Teks bingkai demo
-        octx.fillStyle = '#ffffff';
-        octx.font = 'bold 42px sans-serif';
-        octx.textAlign = 'center';
-        octx.fillText('BINGKAI CONTOH (1080 × 1920)', CANVAS_WIDTH / 2, 82);
-
-        octx.fillStyle = '#e5e7eb';
-        octx.font = '600 30px sans-serif';
-        octx.fillText('Ganti dengan file "bingkai.png" milik Anda', CANVAS_WIDTH / 2, CANVAS_HEIGHT - 72);
-
-        return off.toDataURL('image/png');
+      // Daftarkan Service Worker agar bisa di-install sebagai Aplikasi Android (PWA)
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
+            console.warn('SW gagal didaftarkan:', err);
+          });
+        });
       }
 
-      function loadMandatoryFrame() {
-        return new Promise((resolve) => {
-          frameImage.onload = () => {
-            isFrameReady = true;
-            resolve();
-          };
-          frameImage.onerror = () => {
-            // Jika bingkai.png belum ada di folder, pakai bingkai contoh agar langsung bisa dites
-            frameImage.onload = () => {
-              isFrameReady = true;
-              resolve();
-            };
-            frameImage.src = createFallbackFrameDataUrl();
-          };
-          frameImage.src = FRAME_FILE_PATH + '?v=' + Date.now();
+      // Tangkap event Install Aplikasi Android (Chrome)
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!isStandalone) {
+          topBar.classList.remove('centered');
+          btnInstallApp.classList.remove('hidden');
+        }
+      });
+
+      btnInstallApp.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          btnInstallApp.classList.add('hidden');
+          topBar.classList.add('centered');
+        }
+        deferredInstallPrompt = null;
+      });
+
+      window.addEventListener('appinstalled', () => {
+        btnInstallApp.classList.add('hidden');
+        topBar.classList.add('centered');
+        deferredInstallPrompt = null;
+      });
+
+      function loadImageFromSrc(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('Gagal memuat: ' + src));
+          img.src = src;
         });
+      }
+
+      async function loadMandatoryFrame() {
+        try {
+          const img = await loadImageFromSrc(LOCAL_FRAME_PATH + '?v=' + Date.now());
+          frameImage.src = img.src;
+          isFrameReady = true;
+          return true;
+        } catch (_) {
+          try {
+            const img = await loadImageFromSrc(REMOTE_FRAME_URL);
+            frameImage.src = img.src;
+            isFrameReady = true;
+            return true;
+          } catch (err) {
+            console.error('Gagal memuat bingkai karena file bingkai.png tidak ada / terblokir CORS:', err);
+            overlayTitle.textContent = 'File Bingkai Belum Siap';
+            overlayDesc.textContent =
+              'Simpan gambar template sebagai "bingkai.png" di folder GitHub yang sama dengan index.html agar bisa direkam tanpa blokir browser.';
+            btnRetryCamera.textContent = 'Muat Ulang';
+            btnRetryCamera.onclick = () => location.reload();
+            permissionOverlay.classList.remove('hidden');
+            statusText.textContent = 'Bingkai gagal dimuat';
+            return false;
+          }
+        }
       }
 
       function formatTime(ms) {
@@ -535,8 +578,6 @@
         let currentMs = accumulatedMs;
         if (mediaRecorder.state === 'recording') {
           currentMs += Date.now() - segmentStartMs;
-        }
-        if (mediaRecorder.state === 'recording') {
           statusText.textContent = `MEREKAM • ${formatTime(currentMs)}`;
         } else if (mediaRecorder.state === 'paused') {
           statusText.textContent = `DIJEDA • ${formatTime(currentMs)}`;
@@ -544,7 +585,6 @@
       }
 
       function setUIState(state) {
-        // state: 'ready' | 'recording' | 'paused' | 'saving'
         statusDot.className = 'dot';
         btnStart.classList.add('hidden');
         btnPauseResume.classList.add('hidden');
@@ -585,21 +625,16 @@
               wakeLock = null;
             });
           }
-        } catch (_) {
-          // Abaikan jika browser tidak mendukung WakeLock
-        }
+        } catch (_) {}
       }
 
-      // Render kamera + bingkai 1080x1920 secara real-time dengan kualitas tinggi
       function renderLoop() {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
 
-        // Latar hitam bersih
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-        // Gambar kamera dengan center-crop proporsional (anti gepeng)
         const vw = videoEl.videoWidth;
         const vh = videoEl.videoHeight;
 
@@ -617,7 +652,6 @@
           );
         }
 
-        // Gambar bingkai 1080x1920 secara permanen 1:1 di atas video (tidak buram)
         if (isFrameReady) {
           ctx.drawImage(frameImage, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
         }
@@ -631,9 +665,8 @@
 
         if (!window.isSecureContext) {
           overlayTitle.textContent = 'Butuh Koneksi HTTPS';
-          overlayDesc.textContent = 'Browser HP melarang akses kamera di alamat HTTP biasa. Buka web ini lewat HTTPS atau localhost.';
+          overlayDesc.textContent = 'Buka melalui alamat HTTPS GitHub Pages agar kamera bisa diakses.';
           permissionOverlay.classList.remove('hidden');
-          statusText.textContent = 'Error HTTPS';
           return;
         }
 
@@ -649,8 +682,7 @@
             cameraStream.getTracks().forEach((t) => t.stop());
           }
 
-          // Minta kamera belakang alami perangkat + audio jernih
-          const constraints = {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
             video: {
               facingMode: { ideal: 'environment' },
               width: { ideal: 1920 },
@@ -662,9 +694,8 @@
               noiseSuppression: true,
               autoGainControl: true
             }
-          };
+          });
 
-          cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
           videoEl.srcObject = cameraStream;
           videoEl.muted = true;
           videoEl.playsInline = true;
@@ -678,9 +709,9 @@
 
           setUIState('ready');
         } catch (err) {
-          console.error('Gagal mengakses kamera/mikrofon:', err);
+          console.error(err);
           overlayTitle.textContent = 'Akses Kamera / Mikrofon Ditolak';
-          overlayDesc.textContent = 'Mohon izinkan kamera dan mikrofon di pengaturan browser HP Anda, lalu tekan tombol di bawah.';
+          overlayDesc.textContent = 'Izinkan akses kamera dan mikrofon di pengaturan HP Anda, lalu tekan tombol di bawah.';
           permissionOverlay.classList.remove('hidden');
           statusText.textContent = 'Izin diperlukan';
         }
@@ -690,7 +721,6 @@
         if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) {
           return '';
         }
-        // Prioritas MP4 (didukung iOS Safari & Android Chrome modern) lalu WebM
         const candidates = [
           'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
           'video/mp4;codecs=avc1.640028,mp4a.40.2',
@@ -710,8 +740,8 @@
         if (mimeType) {
           optionCandidates.push({
             mimeType,
-            videoBitsPerSecond: 6000000, // 6 Mbps agar bingkai & video tetap tajam
-            audioBitsPerSecond: 128000 // 128 kbps audio jernih
+            videoBitsPerSecond: 6000000,
+            audioBitsPerSecond: 128000
           });
           optionCandidates.push({ mimeType });
         }
@@ -724,11 +754,9 @@
         for (const opts of optionCandidates) {
           try {
             return opts ? new MediaRecorder(stream, opts) : new MediaRecorder(stream);
-          } catch (_) {
-            // Coba opsi berikutnya
-          }
+          } catch (_) {}
         }
-        throw new Error('MediaRecorder tidak dapat dijalankan di browser ini.');
+        throw new Error('MediaRecorder tidak didukung perangkat ini.');
       }
 
       function getTimestampFilename(ext) {
@@ -736,7 +764,7 @@
         const pad = (n) => String(n).padStart(2, '0');
         const datePart = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
         const timePart = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-        return `video-bingkai-${datePart}-${timePart}.${ext}`;
+        return `livereport-dander-${datePart}-${timePart}.${ext}`;
       }
 
       function triggerAutoDownload(blob, filename) {
@@ -745,7 +773,6 @@
         }
         lastBlobUrl = URL.createObjectURL(blob);
 
-        // Unduh otomatis ke perangkat
         const a = document.createElement('a');
         a.style.display = 'none';
         a.href = lastBlobUrl;
@@ -754,7 +781,6 @@
         a.click();
         setTimeout(() => document.body.removeChild(a), 300);
 
-        // Siapkan modal cadangan + preview
         resultVideo.src = lastBlobUrl;
         btnManualDownload.href = lastBlobUrl;
         btnManualDownload.download = filename;
@@ -763,14 +789,12 @@
 
       function startRecording() {
         if (!cameraStream || !canvasEl.captureStream) {
-          alert('Browser Anda tidak mendukung perekaman kanvas.');
+          alert('Perangkat tidak mendukung perekaman kanvas.');
           return;
         }
 
-        // Gabungkan aliran gambar kanvas 1080x1920 (30 FPS) + audio mikrofon jernih
         const combinedStream = canvasEl.captureStream(30);
-        const audioTracks = cameraStream.getAudioTracks();
-        for (const track of audioTracks) {
+        for (const track of cameraStream.getAudioTracks()) {
           combinedStream.addTrack(track);
         }
 
@@ -781,7 +805,7 @@
         try {
           mediaRecorder = createBestRecorder(combinedStream);
         } catch (err) {
-          alert('Gagal memulai perekam: ' + err.message);
+          alert('Gagal memulai rekaman: ' + err.message);
           return;
         }
 
@@ -791,11 +815,10 @@
           }
         };
 
-        mediaRecorder.onerror = (event) => {
-          console.error('MediaRecorder error:', event.error);
+        mediaRecorder.onerror = () => {
           clearInterval(timerInterval);
           setUIState('ready');
-          alert('Terjadi gangguan saat merekam. Silakan coba lagi.');
+          alert('Terjadi gangguan saat merekam. Coba ulangi.');
         };
 
         mediaRecorder.onstop = () => {
@@ -811,16 +834,15 @@
           if (finalBlob.size > 0) {
             triggerAutoDownload(finalBlob, filename);
           } else {
-            alert('Rekaman kosong. Pastikan kamera & mikrofon aktif saat merekam.');
+            alert('Rekaman kosong. Pastikan kamera & mikrofon aktif.');
           }
 
           setUIState('ready');
         };
 
-        // Timeslice 500ms agar Safari iOS & Android rutin menyimpan chunk dengan aman
         try {
           mediaRecorder.start(500);
-        } catch (e) {
+        } catch (_) {
           mediaRecorder.start();
         }
 
@@ -837,8 +859,6 @@
             accumulatedMs += Date.now() - segmentStartMs;
             mediaRecorder.pause();
             setUIState('paused');
-          } else {
-            alert('Browser Anda tidak mendukung fitur Jeda.');
           }
         } else if (mediaRecorder.state === 'paused') {
           if (typeof mediaRecorder.resume === 'function') {
@@ -859,7 +879,6 @@
         mediaRecorder.stop();
       }
 
-      // Event Listeners
       btnRetryCamera.addEventListener('click', initCamera);
       btnStart.addEventListener('click', startRecording);
       btnPauseResume.addEventListener('click', togglePauseResume);
@@ -880,10 +899,11 @@
         }
       });
 
-      // Jalankan pemuatan bingkai & kamera saat halaman dibuka
       (async function boot() {
-        await loadMandatoryFrame();
-        await initCamera();
+        const frameOk = await loadMandatoryFrame();
+        if (frameOk) {
+          await initCamera();
+        }
       })();
     })();
   </script>
