@@ -1,9 +1,9 @@
-const CACHE_NAME = 'livereport-dander-v1';
+const CACHE_NAME = 'livereport-dander-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
-  './bingkai.png',
+  './RAT%20PAC%20IPNU%20IPPNU%20DANDER%20(1080%20x%201920%20piksel).png',
   './icon-192.png',
   './icon-512.png'
 ];
