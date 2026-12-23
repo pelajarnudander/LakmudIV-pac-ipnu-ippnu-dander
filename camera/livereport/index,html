@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kamera Bingkai 1080x1920</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: rgba(20, 20, 22, 0.85);
+      --text: #ffffff;
+      --muted: #b0b3b8;
+      --red: #ff3b30;
+      --amber: #ff9f0a;
+      --green: #30d158;
+      --border: rgba(255, 255, 255, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: env(safe-area-inset-top, 10px) 12px env(safe-area-inset-bottom, 14px);
+      background: #000;
+    }
+
+    /* Bar Status Atas */
+    .top-bar {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 0;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .dot.ready { background: var(--green); }
+    .dot.recording {
+      background: var(--red);
+      animation: blink 1s infinite;
+    }
+    .dot.paused { background: var(--amber); }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    /* Area Preview Potret 9:16 (1080x1920) */
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+    }
+
+    .canvas-box {
+      position: relative;
+      height: 100%;
+      max-height: 100%;
+      max-width: 100%;
+      aspect-ratio: 9 / 16;
+      background: #111;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Pastikan muat di layar sempit maupun pendek */
+    @supports (aspect-ratio: 9 / 16) {
+      .canvas-box {
+        width: auto;
+        height: min(100%, calc(94vw * 16 / 9));
+      }
+    }
+
+    #previewCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    /* Overlay Izin / Error */
+    .overlay-msg {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+      z-index: 20;
+    }
+
+    .overlay-msg.hidden {
+      display: none;
+    }
+
+    .overlay-msg h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .overlay-msg p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 280px;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Kontrol Bawah */
+    .controls {
+      width: 100%;
+      max-width: 480px;
+      padding: 10px 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      z-index: 10;
+      flex-shrink: 0;
+      min-height: 86px;
+    }
+
+    /* Tombol Mulai Rekam */
+    .btn-record {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      background: transparent;
+      padding: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease;
+    }
+
+    .btn-record:active { transform: scale(0.94); }
+
+    .btn-record-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    /* Tombol Saat Merekam (Jeda & Stop) */
+    .action-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .circle-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .action-btn:active .circle-icon { transform: scale(0.93); }
+
+    .circle-icon.stop {
+      background: var(--red);
+      border-color: #fff;
+      width: 64px;
+      height: 64px;
+    }
+
+    .circle-icon.paused-active {
+      background: var(--amber);
+      border-color: #fff;
+      color: #000;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Modal Hasil Tersimpan (Cadangan Download Ulang / Preview) */
+    .result-toast {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .result-card {
+      width: 100%;
+      max-width: 360px;
+      background: #18181b;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .result-card h3 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--green);
+    }
+
+    .result-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .result-video {
+      width: 100%;
+      max-height: 46dvh;
+      border-radius: 10px;
+      background: #000;
+      object-fit: contain;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .result-actions a,
+    .result-actions button {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-download-again {
+      background: #fff;
+      color: #000;
+    }
+
+    .btn-close-result {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    /* Video sumber disembunyikan tapi tetap aktif agar Safari iOS terus merender frame */
+    #cameraVideo {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0.001;
+      pointer-events: none;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Video elemen asli (disembunyikan secara halus agar iOS Safari tetap memproses frame) -->
+    <video id="cameraVideo" autoplay playsinline muted></video>
+
+    <!-- Status & Timer -->
+    <div class="top-bar">
+      <div class="status-pill">
+        <span id="statusDot" class="dot"></span>
+        <span id="statusText">Menyiapkan kamera...</span>
+      </div>
+    </div>
+
+    <!-- Kanvas Potret 1080x1920 px -->
+    <div class="stage-wrap">
+      <div class="canvas-box">
+        <canvas id="previewCanvas" width="1080" height="1920"></canvas>
+
+        <!-- Layar Izin / Error -->
+        <div id="permissionOverlay" class="overlay-msg hidden">
+          <h2 id="overlayTitle">Izinkan Kamera &amp; Mikrofon</h2>
+          <p id="overlayDesc">Untuk merekam video dengan suara yang jelas dan bingkai otomatis, izinkan akses kamera belakang dan mikrofon.</p>
+          <button id="btnRetryCamera" class="btn-primary">Aktifkan Kamera</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tombol Kontrol -->
+    <div class="controls">
+      <!-- State: Siap -->
+      <button id="btnStart" class="btn-record hidden" aria-label="Mulai Rekam">
+        <span class="btn-record-inner"></span>
+      </button>
+
+      <!-- State: Merekam / Dijeda -->
+      <button id="btnPauseResume" class="action-btn hidden" aria-label="Jeda atau Lanjut">
+        <span id="pauseIconBox" class="circle-icon">
+          <!-- Ikon Pause -->
+          <svg id="iconPause" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="5" width="4" height="14" rx="1.2"></rect>
+            <rect x="14" y="5" width="4" height="14" rx="1.2"></rect>
+          </svg>
+          <!-- Ikon Play/Resume -->
+          <svg id="iconResume" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="7,5 19,12 7,19"></polygon>
+          </svg>
+        </span>
+        <span id="pauseLabel">Jeda</span>
+      </button>
+
+      <button id="btnStop" class="action-btn hidden" aria-label="Stop dan Simpan">
+        <span class="circle-icon stop">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="5" y="5" width="14" height="14" rx="2.5"></rect>
+          </svg>
+        </span>
+        <span>Stop &amp; Simpan</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Preview & Cadangan Download (jika iOS memunculkan konfirmasi unduh) -->
+  <div id="resultModal" class="result-toast hidden">
+    <div class="result-card">
+      <h3>Video Siap &amp; Tersimpan</h3>
+      <p id="resultHint">File video (dengan bingkai permanen 1080×1920 &amp; suara) telah dipicu untuk diunduh otomatis. Jika belum tersimpan di iPhone/Android, tekan tombol Unduh di bawah.</p>
+      <video id="resultVideo" class="result-video" controls playsinline></video>
+      <div class="result-actions">
+        <a id="btnManualDownload" class="btn-download-again" download="video.mp4">Unduh Lagi</a>
+        <button id="btnCloseModal" class="btn-close-result">Rekam Baru</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CANVAS_WIDTH = 1080;
+      const CANVAS_HEIGHT = 1920;
+      const FRAME_FILE_PATH = './bingkai.png'; // Letakkan file bingkai 1080x1920 PNG transparan di folder yang sama
+
+      const videoEl = document.getElementById('cameraVideo');
+      const canvasEl = document.getElementById('previewCanvas');
+      const ctx = canvasEl.getContext('2d', { alpha: false });
+
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const permissionOverlay = document.getElementById('permissionOverlay');
+      const overlayTitle = document.getElementById('overlayTitle');
+      const overlayDesc = document.getElementById('overlayDesc');
+      const btnRetryCamera = document.getElementById('btnRetryCamera');
+
+      const btnStart = document.getElementById('btnStart');
+      const btnPauseResume = document.getElementById('btnPauseResume');
+      const btnStop = document.getElementById('btnStop');
+      const pauseIconBox = document.getElementById('pauseIconBox');
+      const iconPause = document.getElementById('iconPause');
+      const iconResume = document.getElementById('iconResume');
+      const pauseLabel = document.getElementById('pauseLabel');
+
+      const resultModal = document.getElementById('resultModal');
+      const resultVideo = document.getElementById('resultVideo');
+      const btnManualDownload = document.getElementById('btnManualDownload');
+      const btnCloseModal = document.getElementById('btnCloseModal');
+
+      let cameraStream = null;
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let drawLoopId = null;
+      let wakeLock = null;
+      let lastBlobUrl = null;
+
+      // Timer akurat (mendukung jeda & lanjut)
+      let accumulatedMs = 0;
+      let segmentStartMs = 0;
+      let timerInterval = null;
+
+      // Gambar Bingkai 1080x1920
+      const frameImage = new Image();
+      frameImage.crossOrigin = 'anonymous';
+      let isFrameReady = false;
+
+      // Membuat bingkai demo tajam 1080x1920 jika file ./bingkai.png belum dipasang
+      function createFallbackFrameDataUrl() {
+        const off = document.createElement('canvas');
+        off.width = CANVAS_WIDTH;
+        off.height = CANVAS_HEIGHT;
+        const octx = off.getContext('2d');
+
+        // Bingkai tepi atas & bawah + garis batas tajam
+        octx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        // Header bar bingkai
+        octx.fillStyle = 'rgba(12, 12, 16, 0.88)';
+        octx.fillRect(0, 0, CANVAS_WIDTH, 130);
+        // Footer bar bingkai
+        octx.fillRect(0, CANVAS_HEIGHT - 160, CANVAS_WIDTH, 160);
+
+        // Garis bingkai bagian dalam
+        octx.strokeStyle = '#ffffff';
+        octx.lineWidth = 10;
+        octx.strokeRect(20, 20, CANVAS_WIDTH - 40, CANVAS_HEIGHT - 40);
+
+        // Aksen emas/merah di sudut
+        octx.strokeStyle = '#ff3b30';
+        octx.lineWidth = 6;
+        octx.strokeRect(36, 36, CANVAS_WIDTH - 72, CANVAS_HEIGHT - 72);
+
+        // Teks bingkai demo
+        octx.fillStyle = '#ffffff';
+        octx.font = 'bold 42px sans-serif';
+        octx.textAlign = 'center';
+        octx.fillText('BINGKAI CONTOH (1080 × 1920)', CANVAS_WIDTH / 2, 82);
+
+        octx.fillStyle = '#e5e7eb';
+        octx.font = '600 30px sans-serif';
+        octx.fillText('Ganti dengan file "bingkai.png" milik Anda', CANVAS_WIDTH / 2, CANVAS_HEIGHT - 72);
+
+        return off.toDataURL('image/png');
+      }
+
+      function loadMandatoryFrame() {
+        return new Promise((resolve) => {
+          frameImage.onload = () => {
+            isFrameReady = true;
+            resolve();
+          };
+          frameImage.onerror = () => {
+            // Jika bingkai.png belum ada di folder, pakai bingkai contoh agar langsung bisa dites
+            frameImage.onload = () => {
+              isFrameReady = true;
+              resolve();
+            };
+            frameImage.src = createFallbackFrameDataUrl();
+          };
+          frameImage.src = FRAME_FILE_PATH + '?v=' + Date.now();
+        });
+      }
+
+      function formatTime(ms) {
+        const totalSec = Math.floor(ms / 1000);
+        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const secs = String(totalSec % 60).padStart(2, '0');
+        return `${mins}:${secs}`;
+      }
+
+      function updateTimerDisplay() {
+        if (!mediaRecorder) return;
+        let currentMs = accumulatedMs;
+        if (mediaRecorder.state === 'recording') {
+          currentMs += Date.now() - segmentStartMs;
+        }
+        if (mediaRecorder.state === 'recording') {
+          statusText.textContent = `MEREKAM • ${formatTime(currentMs)}`;
+        } else if (mediaRecorder.state === 'paused') {
+          statusText.textContent = `DIJEDA • ${formatTime(currentMs)}`;
+        }
+      }
+
+      function setUIState(state) {
+        // state: 'ready' | 'recording' | 'paused' | 'saving'
+        statusDot.className = 'dot';
+        btnStart.classList.add('hidden');
+        btnPauseResume.classList.add('hidden');
+        btnStop.classList.add('hidden');
+
+        if (state === 'ready') {
+          statusDot.classList.add('ready');
+          statusText.textContent = 'SIAP • Kamera Belakang';
+          btnStart.classList.remove('hidden');
+        } else if (state === 'recording') {
+          statusDot.classList.add('recording');
+          btnPauseResume.classList.remove('hidden');
+          btnStop.classList.remove('hidden');
+          pauseIconBox.classList.remove('paused-active');
+          iconPause.classList.remove('hidden');
+          iconResume.classList.add('hidden');
+          pauseLabel.textContent = 'Jeda';
+          updateTimerDisplay();
+        } else if (state === 'paused') {
+          statusDot.classList.add('paused');
+          btnPauseResume.classList.remove('hidden');
+          btnStop.classList.remove('hidden');
+          pauseIconBox.classList.add('paused-active');
+          iconPause.classList.add('hidden');
+          iconResume.classList.remove('hidden');
+          pauseLabel.textContent = 'Lanjut';
+          updateTimerDisplay();
+        } else if (state === 'saving') {
+          statusText.textContent = 'Menyimpan video...';
+        }
+      }
+
+      async function requestScreenWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !wakeLock) {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => {
+              wakeLock = null;
+            });
+          }
+        } catch (_) {
+          // Abaikan jika browser tidak mendukung WakeLock
+        }
+      }
+
+      // Render kamera + bingkai 1080x1920 secara real-time dengan kualitas tinggi
+      function renderLoop() {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        // Latar hitam bersih
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        // Gambar kamera dengan center-crop proporsional (anti gepeng)
+        const vw = videoEl.videoWidth;
+        const vh = videoEl.videoHeight;
+
+        if (vw > 0 && vh > 0 && videoEl.readyState >= 2) {
+          const scale = Math.max(CANVAS_WIDTH / vw, CANVAS_HEIGHT / vh);
+          const cropW = CANVAS_WIDTH / scale;
+          const cropH = CANVAS_HEIGHT / scale;
+          const sx = (vw - cropW) / 2;
+          const sy = (vh - cropH) / 2;
+
+          ctx.drawImage(
+            videoEl,
+            sx, sy, cropW, cropH,
+            0, 0, CANVAS_WIDTH, CANVAS_HEIGHT
+          );
+        }
+
+        // Gambar bingkai 1080x1920 secara permanen 1:1 di atas video (tidak buram)
+        if (isFrameReady) {
+          ctx.drawImage(frameImage, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        }
+
+        drawLoopId = requestAnimationFrame(renderLoop);
+      }
+
+      async function initCamera() {
+        permissionOverlay.classList.add('hidden');
+        statusText.textContent = 'Membuka kamera...';
+
+        if (!window.isSecureContext) {
+          overlayTitle.textContent = 'Butuh Koneksi HTTPS';
+          overlayDesc.textContent = 'Browser HP melarang akses kamera di alamat HTTP biasa. Buka web ini lewat HTTPS atau localhost.';
+          permissionOverlay.classList.remove('hidden');
+          statusText.textContent = 'Error HTTPS';
+          return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          overlayTitle.textContent = 'Browser Tidak Mendukung';
+          overlayDesc.textContent = 'Gunakan Chrome (Android) atau Safari (iPhone) versi terbaru.';
+          permissionOverlay.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          if (cameraStream) {
+            cameraStream.getTracks().forEach((t) => t.stop());
+          }
+
+          // Minta kamera belakang alami perangkat + audio jernih
+          const constraints = {
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
+              frameRate: { ideal: 30 }
+            },
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            }
+          };
+
+          cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+          videoEl.srcObject = cameraStream;
+          videoEl.muted = true;
+          videoEl.playsInline = true;
+
+          await videoEl.play();
+          await requestScreenWakeLock();
+
+          if (!drawLoopId) {
+            renderLoop();
+          }
+
+          setUIState('ready');
+        } catch (err) {
+          console.error('Gagal mengakses kamera/mikrofon:', err);
+          overlayTitle.textContent = 'Akses Kamera / Mikrofon Ditolak';
+          overlayDesc.textContent = 'Mohon izinkan kamera dan mikrofon di pengaturan browser HP Anda, lalu tekan tombol di bawah.';
+          permissionOverlay.classList.remove('hidden');
+          statusText.textContent = 'Izin diperlukan';
+        }
+      }
+
+      function pickSupportedMimeType() {
+        if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) {
+          return '';
+        }
+        // Prioritas MP4 (didukung iOS Safari & Android Chrome modern) lalu WebM
+        const candidates = [
+          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+          'video/mp4;codecs=avc1.640028,mp4a.40.2',
+          'video/mp4;codecs=avc1,mp4a',
+          'video/mp4',
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm'
+        ];
+        return candidates.find((type) => MediaRecorder.isTypeSupported(type)) || '';
+      }
+
+      function createBestRecorder(stream) {
+        const mimeType = pickSupportedMimeType();
+        const optionCandidates = [];
+
+        if (mimeType) {
+          optionCandidates.push({
+            mimeType,
+            videoBitsPerSecond: 6000000, // 6 Mbps agar bingkai & video tetap tajam
+            audioBitsPerSecond: 128000 // 128 kbps audio jernih
+          });
+          optionCandidates.push({ mimeType });
+        }
+        optionCandidates.push({
+          videoBitsPerSecond: 6000000,
+          audioBitsPerSecond: 128000
+        });
+        optionCandidates.push(undefined);
+
+        for (const opts of optionCandidates) {
+          try {
+            return opts ? new MediaRecorder(stream, opts) : new MediaRecorder(stream);
+          } catch (_) {
+            // Coba opsi berikutnya
+          }
+        }
+        throw new Error('MediaRecorder tidak dapat dijalankan di browser ini.');
+      }
+
+      function getTimestampFilename(ext) {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const datePart = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+        const timePart = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+        return `video-bingkai-${datePart}-${timePart}.${ext}`;
+      }
+
+      function triggerAutoDownload(blob, filename) {
+        if (lastBlobUrl) {
+          URL.revokeObjectURL(lastBlobUrl);
+        }
+        lastBlobUrl = URL.createObjectURL(blob);
+
+        // Unduh otomatis ke perangkat
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = lastBlobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => document.body.removeChild(a), 300);
+
+        // Siapkan modal cadangan + preview
+        resultVideo.src = lastBlobUrl;
+        btnManualDownload.href = lastBlobUrl;
+        btnManualDownload.download = filename;
+        resultModal.classList.remove('hidden');
+      }
+
+      function startRecording() {
+        if (!cameraStream || !canvasEl.captureStream) {
+          alert('Browser Anda tidak mendukung perekaman kanvas.');
+          return;
+        }
+
+        // Gabungkan aliran gambar kanvas 1080x1920 (30 FPS) + audio mikrofon jernih
+        const combinedStream = canvasEl.captureStream(30);
+        const audioTracks = cameraStream.getAudioTracks();
+        for (const track of audioTracks) {
+          combinedStream.addTrack(track);
+        }
+
+        recordedChunks = [];
+        accumulatedMs = 0;
+        segmentStartMs = Date.now();
+
+        try {
+          mediaRecorder = createBestRecorder(combinedStream);
+        } catch (err) {
+          alert('Gagal memulai perekam: ' + err.message);
+          return;
+        }
+
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data && event.data.size > 0) {
+            recordedChunks.push(event.data);
+          }
+        };
+
+        mediaRecorder.onerror = (event) => {
+          console.error('MediaRecorder error:', event.error);
+          clearInterval(timerInterval);
+          setUIState('ready');
+          alert('Terjadi gangguan saat merekam. Silakan coba lagi.');
+        };
+
+        mediaRecorder.onstop = () => {
+          clearInterval(timerInterval);
+
+          const finalMime = (mediaRecorder && mediaRecorder.mimeType) || 'video/mp4';
+          const isWebm = finalMime.toLowerCase().includes('webm');
+          const ext = isWebm ? 'webm' : 'mp4';
+
+          const finalBlob = new Blob(recordedChunks, { type: finalMime });
+          const filename = getTimestampFilename(ext);
+
+          if (finalBlob.size > 0) {
+            triggerAutoDownload(finalBlob, filename);
+          } else {
+            alert('Rekaman kosong. Pastikan kamera & mikrofon aktif saat merekam.');
+          }
+
+          setUIState('ready');
+        };
+
+        // Timeslice 500ms agar Safari iOS & Android rutin menyimpan chunk dengan aman
+        try {
+          mediaRecorder.start(500);
+        } catch (e) {
+          mediaRecorder.start();
+        }
+
+        setUIState('recording');
+        clearInterval(timerInterval);
+        timerInterval = setInterval(updateTimerDisplay, 250);
+      }
+
+      function togglePauseResume() {
+        if (!mediaRecorder) return;
+
+        if (mediaRecorder.state === 'recording') {
+          if (typeof mediaRecorder.pause === 'function') {
+            accumulatedMs += Date.now() - segmentStartMs;
+            mediaRecorder.pause();
+            setUIState('paused');
+          } else {
+            alert('Browser Anda tidak mendukung fitur Jeda.');
+          }
+        } else if (mediaRecorder.state === 'paused') {
+          if (typeof mediaRecorder.resume === 'function') {
+            segmentStartMs = Date.now();
+            mediaRecorder.resume();
+            setUIState('recording');
+          }
+        }
+      }
+
+      function stopRecording() {
+        if (!mediaRecorder || mediaRecorder.state === 'inactive') return;
+
+        if (mediaRecorder.state === 'recording') {
+          accumulatedMs += Date.now() - segmentStartMs;
+        }
+        setUIState('saving');
+        mediaRecorder.stop();
+      }
+
+      // Event Listeners
+      btnRetryCamera.addEventListener('click', initCamera);
+      btnStart.addEventListener('click', startRecording);
+      btnPauseResume.addEventListener('click', togglePauseResume);
+      btnStop.addEventListener('click', stopRecording);
+
+      btnCloseModal.addEventListener('click', () => {
+        resultVideo.pause();
+        resultVideo.removeAttribute('src');
+        resultModal.classList.add('hidden');
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && cameraStream) {
+          requestScreenWakeLock();
+          if (videoEl.paused) {
+            videoEl.play().catch(() => {});
+          }
+        }
+      });
+
+      // Jalankan pemuatan bingkai & kamera saat halaman dibuka
+      (async function boot() {
+        await loadMandatoryFrame();
+        await initCamera();
+      })();
+    })();
+  </script>
+</body>
+</html>
