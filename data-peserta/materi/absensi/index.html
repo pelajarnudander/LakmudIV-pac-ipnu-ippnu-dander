@@ -875,11 +875,11 @@
 
       const CONFIG = {
         API_URL: 'https://script.google.com/macros/s/AKfycbz9VCx0mwzio7t7K1yHQ-RwVlC2GvFjcPAa3M9ROWjOSh5QGu6xvemyTq1QP4fGJsFeyg/exec',
-        EXPECTED_BACKEND_VERSION: 'lakmud4-v4',
+        EXPECTED_BACKEND_VERSION: 'lakmud4-v5',
         TIMEOUT_MS: 25000,
         MIN_SEND_ANIM_MS: 10000,
         TOKEN_COOLDOWN_MS: 2500,
-        STORAGE_DRAFT_KEY: 'lakmud4_draft_v4',
+        STORAGE_DRAFT_KEY: 'lakmud4_draft_v5',
         QR_SCANNER_CDNS: [
           'https://cdn.jsdelivr.net/npm/qr-scanner@1.4.2/qr-scanner.legacy.min.js',
           'https://unpkg.com/qr-scanner@1.4.2/qr-scanner.legacy.min.js'
@@ -1687,7 +1687,10 @@
           const res = await apiCall('submit_batch_attendance', {
             tx_id: uuid(),
             session: state.session,
-            participants: state.queue.map((q) => ({ id_unik: q.id_unik }))
+            participants: state.queue.map((q) => ({
+              id_unik: q.id_unik,
+              scanned_token: q.scanned_token
+            }))
           }, 2);
 
           networkFinished = true;
